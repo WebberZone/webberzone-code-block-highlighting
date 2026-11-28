@@ -239,6 +239,3 @@ For the changelog of earlier versions, please refer to the [releases page on Git
 
 = 1.4.2 =
 Fixes color scheme styling for code blocks with no language in the block editor. Recommended if you edit posts with untagged code blocks.
-
-= 1.4.0 =
-Adds a dark mode color scheme, diff highlighting and Kujo. Large server-side code blocks now fall back to browser highlighting, and code block handling is hardened. No action needed.
