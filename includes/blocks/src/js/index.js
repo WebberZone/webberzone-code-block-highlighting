@@ -30,6 +30,20 @@ import apiFetch from '@wordpress/api-fetch';
 const initialisedBlocks = new Set();
 
 /**
+ * Prism class for the editor canvas; unset and Plain text use language-none.
+ *
+ * @param {string|undefined} language Block language attribute.
+ * @return {string} Class name for the <pre>.
+ */
+const getEditorLanguageClass = (language) => {
+	if (!language || language === 'text') {
+		return 'language-none';
+	}
+
+	return `language-${language}`;
+};
+
+/**
  * Edit function for core/code block.
  */
 const edit = ({ attributes, setAttributes, clientId }) => {
@@ -123,7 +137,7 @@ const edit = ({ attributes, setAttributes, clientId }) => {
 	const blockProps = useBlockProps({
 		className:
 			[
-				language ? `language-${language}` : '',
+				getEditorLanguageClass(language),
 				wordWrap ? 'word-wrap' : '',
 				colorScheme ? `wzcbh-theme-${colorScheme}` : '',
 			]

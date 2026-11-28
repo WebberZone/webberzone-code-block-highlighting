@@ -4,7 +4,7 @@ Donate link: https://wzn.io/donate-wz
 Tags: syntax highlighting, code block, prism, gutenberg, code highlighting
 Requires at least: 6.6
 Tested up to: 7.2
-Stable tag: 1.4.1
+Stable tag: 1.4.2
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -178,6 +178,14 @@ Please report security bugs found in the source code of the WebberZone Code Bloc
 
 == Changelog ==
 
+= 1.4.2 =
+
+Release date: 28 November 2026
+
+**Fixed**
+
+* In the block editor, code blocks with no language selected did not use the active color scheme, because editor styling is scoped to `language-*` classes. The canvas preview now adds `language-none`, matching front-end output.
+
 = 1.4.1 =
 
 Release date: 26 November 2026
@@ -229,8 +237,8 @@ For the changelog of earlier versions, please refer to the [releases page on Git
 
 == Upgrade Notice ==
 
-= 1.4.1 =
-Fixes colour scheme styling for code blocks with no language set, applies the server-side highlighting limits to feeds and the REST API, and corrects downloaded file names. No action needed.
+= 1.4.2 =
+Fixes color scheme styling for code blocks with no language in the block editor. Recommended if you edit posts with untagged code blocks.
 
 = 1.4.0 =
 Adds a dark mode color scheme, diff highlighting and Kujo. Large server-side code blocks now fall back to browser highlighting, and code block handling is hardened. No action needed.
