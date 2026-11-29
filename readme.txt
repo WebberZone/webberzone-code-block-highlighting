@@ -178,6 +178,12 @@ Please report security bugs found in the source code of the WebberZone Code Bloc
 
 == Changelog ==
 
+= 1.4.3 =
+
+**Changed**
+
+* Settings reset confirmations now use accessible dialogs.
+
 = 1.4.2 =
 
 Release date: 28 November 2026
