@@ -186,6 +186,8 @@ Please report security bugs found in the source code of the WebberZone Code Bloc
 
 **Changed**
 
+* Admin notices can now appear on network admin screens.
+
 * Settings reset confirmations now use accessible dialogs.
 
 = 1.4.2 =
