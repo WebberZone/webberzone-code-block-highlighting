@@ -180,6 +180,10 @@ Please report security bugs found in the source code of the WebberZone Code Bloc
 
 = 1.4.3 =
 
+**Added**
+
+* Expiration dates and dismissal scopes for admin notices.
+
 **Changed**
 
 * Settings reset confirmations now use accessible dialogs.
