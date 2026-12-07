@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 ?>
 <div class="postbox-container">
-	<a href="https://wzn.io/donate-wz" target="_blank" rel="noopener noreferrer"><img src="<?php echo esc_url( WZCBH_PLUGIN_URL . 'includes/admin/images/support.webp' ); ?>" alt="<?php esc_attr_e( 'Support WebberZone Code Block Highlighting', 'webberzone-code-block-highlighting' ); ?>" style="max-width: 100%; height: auto;"></a>
+	<a href="https://webberzone.com/go/donate-wz" target="_blank" rel="noopener noreferrer"><img src="<?php echo esc_url( WZCBH_PLUGIN_URL . 'includes/admin/images/support.webp' ); ?>" alt="<?php esc_attr_e( 'Support WebberZone Code Block Highlighting', 'webberzone-code-block-highlighting' ); ?>" style="max-width: 100%; height: auto;"></a>
 
 	<div id="qlinksdiv" class="postbox meta-box-sortables">
 		<h2 class="metabox-holder"><span><?php esc_html_e( 'Quick links', 'webberzone-code-block-highlighting' ); ?></span></h2>

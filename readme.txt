@@ -1,6 +1,6 @@
 === WebberZone Code Block Highlighting ===
 Contributors: webberzone, ajay
-Donate link: https://wzn.io/donate-wz
+Donate link: https://webberzone.com/go/donate-wz
 Tags: syntax highlighting, code block, prism, gutenberg, code highlighting
 Requires at least: 6.6
 Tested up to: 7.2
