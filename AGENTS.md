@@ -5,7 +5,6 @@ Guidance for AI coding agents working in this repository.
 ## Response Rules
 
 - Return only the changed function or section, not the full file
-- No explanation unless asked
 - No out-of-scope suggestions
 - Skip preamble and trailing summaries
 
@@ -24,7 +23,7 @@ Guidance for AI coding agents working in this repository.
 
 ## Plugin Overview
 
-**WebberZone Code Block Highlighting** v1.4.2 (slug `webberzone-code-block-highlighting`) extends Gutenberg's `core/code` block with syntax highlighting via JS block filters and a `render_block_core/code` PHP filter — doesn't replace the block, so existing posts stay valid. Namespace: `WebberZone\Code_Block_Highlighting`. Requires WordPress 6.6+, PHP 7.4+. No Freemius.
+**WebberZone Code Block Highlighting** (slug `webberzone-code-block-highlighting`) extends Gutenberg's `core/code` block with syntax highlighting via JS block filters and a `render_block_core/code` PHP filter — doesn't replace the block, so existing posts stay valid. Namespace: `WebberZone\Code_Block_Highlighting`. Requires WordPress 6.6+, PHP 7.4+. No Freemius.
 
 Two highlighting modes:
 - **Client-side** (default): Prism.js runs in-browser; loads Prism JS bundle + theme CSS.
@@ -236,4 +235,4 @@ The Settings API (`includes/admin/settings/*.php`) and Admin Banner (`includes/a
 
 `package.json` and `composer.json` carry `version` and move with the plugin header and `WZCBH_VERSION`. `build-assets.js` skips root `*.config.js` files, so it no longer emits `jest.config.min.js`.
 
-WordPress-style: once a version is released (matches `Stable tag`/git tag), all further changes — code, `@since`, changelog — go in the next version: `X.Y.(Z+1)` for fixes, `X.(Y+1).0` for features/deprecations. Never `X+1.0.0`. Full rule: [../CLAUDE.md](../CLAUDE.md#versioning).
+WordPress-style: once a version is released (matches `Stable tag`/git tag), all further changes — code, `@since`, changelog — go in the next version: `X.Y.(Z+1)` for fixes, `X.(Y+1).0` for features/deprecations. Never `X+1.0.0`. Full rule: the `webberzone-release` skill.
