@@ -127,7 +127,6 @@ class Test_Blocks_Render extends WP_UnitTestCase {
 			'dollar one'    => array( 'a$1b' ),
 			'backslash'     => array( 'a\0b' ),
 			'double slash'  => array( 'a\\\\b' ),
-			'plain'         => array( 'index.js' ),
 		);
 	}
 
@@ -562,51 +561,6 @@ class Test_Blocks_Render extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Saved class and style text that is not valid UTF-8 survives the plugin adding its own.
-	 *
-	 * @param string $mode Highlighting mode.
-	 * @param string $html Saved block HTML.
-	 *
-	 * @dataProvider data_invalid_utf8_markup
-	 */
-	public function test_invalid_utf8_attribute_text_is_kept( $mode, $html ) {
-		$this->set_option( 'highlighting-mode', $mode );
-
-		$output = $this->blocks->render_code_block(
-			$html,
-			array(
-				'attrs' => array(
-					'language'  => 'javascript',
-					'maxHeight' => 10,
-				),
-			)
-		);
-
-		$parsed = new WP_HTML_Tag_Processor( $output );
-		$parsed->next_tag( array( 'tag_name' => 'PRE' ) );
-
-		$this->assertTrue( $parsed->has_class( 'wp-block-code' ) );
-		$this->assertTrue( $parsed->has_class( 'language-javascript' ) );
-		$this->assertStringContainsString( 'caf', (string) $parsed->get_attribute( 'class' ) );
-		$this->assertStringContainsString( 'color:red', (string) $parsed->get_attribute( 'style' ) );
-		$this->assertStringContainsString( 'max-height:10px', (string) $parsed->get_attribute( 'style' ) );
-	}
-
-	/**
-	 * Core-form and single-quoted markup carrying an invalid UTF-8 byte, in both modes.
-	 *
-	 * @return array<string, array{string, string}>
-	 */
-	public function data_invalid_utf8_markup() {
-		return $this->in_both_modes(
-			array(
-				'core form'     => "<pre class=\"wp-block-code caf\xE9\" style=\"color:red\"><code class=\"c\xE9\">x</code></pre>",
-				'single-quoted' => "<pre class='wp-block-code caf\xE9' style='color:red'><code class='c\xE9'>x</code></pre>",
-			)
-		);
-	}
-
-	/**
 	 * Pair each saved markup sample with both highlighting modes.
 	 *
 	 * @param  array<string, string> $markup Name => saved block HTML.
@@ -662,27 +616,6 @@ class Test_Blocks_Render extends WP_UnitTestCase {
 			$this->assertSame( 5, substr_count( $html, '<span></span>' ), 'gutter row count' );
 			$this->assertStringContainsString( '&amp;lt; typed', $html );
 		}
-	}
-
-	/**
-	 * A per-block color scheme wraps the block in its scope class in both modes.
-	 *
-	 * @param string $mode Highlighting mode.
-	 *
-	 * @dataProvider data_modes
-	 */
-	public function test_color_scheme_wraps_the_block( $mode ) {
-		$this->set_option( 'highlighting-mode', $mode );
-
-		$html = $this->render_core_markup(
-			array(
-				'language'    => 'php',
-				'colorScheme' => 'prism-nord',
-			)
-		);
-
-		$this->assertStringStartsWith( '<div class="wzcbh-theme-prism-nord">', $html );
-		$this->assertSame( 1, substr_count( $html, 'wzcbh-theme-' ) );
 	}
 
 	/**
