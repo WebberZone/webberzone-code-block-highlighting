@@ -178,6 +178,16 @@ Please report security bugs found in the source code of the WebberZone Code Bloc
 
 == Changelog ==
 
+= 1.5.0 =
+
+**Changed**
+
+* The setup wizard uses the same highlighting mode, color scheme, and default language options as Settings, including the One Dark default and language autocomplete. Start the wizard from Settings at any time.
+
+**Fixed**
+
+* The first-run setup prompt now appears after activation without resetting existing settings.
+
 = 1.4.3 =
 
 **Added**

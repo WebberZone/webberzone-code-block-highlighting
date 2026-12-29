@@ -37,6 +37,16 @@ On a Multisite network, use `--activate-network` to network-activate the plugin:
 wp plugin install webberzone-code-block-highlighting --activate-network
 ```
 
+## Configure Code Block Highlighting
+
+After activation, open **Run Setup Wizard** from the setup prompt. You can also click **Start Settings Wizard** from **Settings > Code Block Highlighting** to run it again.
+
+1. In **Choose Highlighting Mode**, choose client-side highlighting with Prism.js (the default) or server-side highlighting with highlight.php. The choice applies to existing code blocks as well as new ones.
+2. In **Choose a Color Scheme**, select the default theme. One Dark is the default, and individual blocks can override it.
+3. In **Choose an Optional Default Language**, search the language dropdown for the language you use most often. Leave it blank to choose a language individually when you insert code blocks. Existing block languages are not changed.
+
+Finish or skip the wizard. You can change these settings at any time; optional dark mode, language detection, file-name styling, font size, and other advanced settings are available on the settings page.
+
 ## Using WebberZone Code Block Highlighting
 
 After activation, open the block editor and add a **Code** block (or select an existing one). A **Syntax Highlighting** panel appears in the Inspector Controls sidebar on the right. Use that panel to choose the language, color scheme, and other display options for that block.

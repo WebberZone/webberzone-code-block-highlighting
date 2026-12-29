@@ -14,7 +14,7 @@
  * Plugin Name: WebberZone Code Block Highlighting
  * Plugin URI:  https://webberzone.com/webberzone-code-block-highlighting-page/
  * Description: Extends the Gutenberg Code block with syntax highlighting powered by Prism.js.
- * Version:     1.4.3
+ * Version:     1.5.0
  * Author:      WebberZone
  * Author URI:  https://webberzone.com
  * License:     GPL-2.0+
@@ -35,7 +35,7 @@ if ( ! defined( 'WPINC' ) ) {
  * @since 1.0.0
  */
 if ( ! defined( 'WZCBH_VERSION' ) ) {
-	define( 'WZCBH_VERSION', '1.4.3' );
+	define( 'WZCBH_VERSION', '1.5.0' );
 }
 
 /**
@@ -81,6 +81,20 @@ if ( ! function_exists( __NAMESPACE__ . '\wzcbh' ) ) {
 	function wzcbh() {
 		return \WebberZone\Code_Block_Highlighting\Main::get_instance();
 	}
+}
+
+if ( ! function_exists( __NAMESPACE__ . '\activate' ) ) {
+	/**
+	 * Offer the setup wizard on activation without resetting existing settings.
+	 *
+	 * @since 1.5.0
+	 */
+	function activate(): void {
+		if ( ! get_option( 'wzcbh_wizard_completed', false ) ) {
+			update_option( 'wzcbh_show_wizard', true );
+		}
+	}
+	register_activation_hook( WZCBH_PLUGIN_FILE, __NAMESPACE__ . '\activate' );
 }
 
 if ( ! function_exists( __NAMESPACE__ . '\load' ) ) {
