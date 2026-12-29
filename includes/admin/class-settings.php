@@ -126,22 +126,36 @@ class Settings {
 	 */
 	private function get_translation_strings(): array {
 		return array(
-			'page_header'          => __( 'Code Block Highlighting Settings', 'webberzone-code-block-highlighting' ),
-			'reset_message'        => __( 'Settings have been reset to their default values. Reload this page to view the updated settings.', 'webberzone-code-block-highlighting' ),
-			'success_message'      => __( 'Settings updated.', 'webberzone-code-block-highlighting' ),
-			'save_changes'         => __( 'Save Changes', 'webberzone-code-block-highlighting' ),
-			'reset_settings'       => __( 'Reset all settings', 'webberzone-code-block-highlighting' ),
-			'reset_button_confirm' => __( 'Do you really want to reset all these settings to their default values?', 'webberzone-code-block-highlighting' ),
-			'reset_button_title'   => __( 'Reset settings?', 'webberzone-code-block-highlighting' ),
-			'reset_confirm_label'  => __( 'Reset all settings', 'webberzone-code-block-highlighting' ),
-			'cancel_label'         => __( 'Cancel' ),
-			'modified_field'       => esc_html__( 'Modified from default setting', 'webberzone-code-block-highlighting' ),
-			'modified_legend'      => esc_html__( 'Setting modified from its default value', 'webberzone-code-block-highlighting' ),
-			'default_label'        => esc_html__( 'Default', 'webberzone-code-block-highlighting' ),
-			'default_none'         => esc_html__( 'None', 'webberzone-code-block-highlighting' ),
-			'repeater_move_up'     => esc_html__( 'Move item up', 'webberzone-code-block-highlighting' ),
-			'repeater_move_down'   => esc_html__( 'Move item down', 'webberzone-code-block-highlighting' ),
-			'repeater_remove_item' => esc_html__( 'Remove item', 'webberzone-code-block-highlighting' ),
+			'page_header'           => __( 'Code Block Highlighting Settings', 'webberzone-code-block-highlighting' ),
+			'reset_message'         => __( 'Settings have been reset to their default values. Reload this page to view the updated settings.', 'webberzone-code-block-highlighting' ),
+			'success_message'       => __( 'Settings updated.', 'webberzone-code-block-highlighting' ),
+			'save_changes'          => __( 'Save Changes', 'webberzone-code-block-highlighting' ),
+			'reset_settings'        => __( 'Reset all settings', 'webberzone-code-block-highlighting' ),
+			'reset_button_confirm'  => __( 'Do you really want to reset all these settings to their default values?', 'webberzone-code-block-highlighting' ),
+			'reset_button_title'    => __( 'Reset settings?', 'webberzone-code-block-highlighting' ),
+			'reset_confirm_label'   => __( 'Reset all settings', 'webberzone-code-block-highlighting' ),
+			'cancel_label'          => __( 'Cancel' ),
+			'modified_field'        => esc_html__( 'Modified from default setting', 'webberzone-code-block-highlighting' ),
+			'modified_legend'       => esc_html__( 'Setting modified from its default value', 'webberzone-code-block-highlighting' ),
+			'default_label'         => esc_html__( 'Default', 'webberzone-code-block-highlighting' ),
+			'default_none'          => esc_html__( 'None', 'webberzone-code-block-highlighting' ),
+			'repeater_move_up'      => esc_html__( 'Move item up', 'webberzone-code-block-highlighting' ),
+			'repeater_move_down'    => esc_html__( 'Move item down', 'webberzone-code-block-highlighting' ),
+			'repeater_remove_item'  => esc_html__( 'Remove item', 'webberzone-code-block-highlighting' ),
+			'button_label'          => esc_html__( 'Choose File', 'webberzone-code-block-highlighting' ),
+			'previous_saved'        => esc_html__( 'Previously saved', 'webberzone-code-block-highlighting' ),
+			'repeater_new_item'     => esc_html__( 'New Item', 'webberzone-code-block-highlighting' ),
+			'required_label'        => esc_html__( 'Required', 'webberzone-code-block-highlighting' ),
+			/* translators: %s: Search query. */
+			'tom_select_no_results' => __( 'No results found for "%s"', 'webberzone-code-block-highlighting' ),
+			'search_placeholder'    => esc_attr__( 'Search settings', 'webberzone-code-block-highlighting' ),
+			'search_no_results'     => esc_html__( 'No settings found. Try a different search term.', 'webberzone-code-block-highlighting' ),
+			'search_clear'          => esc_attr__( 'Clear search', 'webberzone-code-block-highlighting' ),
+			/* translators: %d: Number of settings. */
+			'search_results_single' => esc_html__( '%d setting found.', 'webberzone-code-block-highlighting' ),
+			/* translators: %d: Number of settings. */
+			'search_results_plural' => esc_html__( '%d settings found.', 'webberzone-code-block-highlighting' ),
+			'search_matches_label'  => esc_html__( 'matching settings', 'webberzone-code-block-highlighting' ),
 		);
 	}
 
