@@ -218,6 +218,7 @@ class Blocks {
 					'const cbhDefaultLang = ' . wp_json_encode( $default_lang, $flags ) . ';',
 					'const cbhDefaultSettings = ' . wp_json_encode( $default_settings, $flags ) . ';',
 					'const cbhColorSchemes = ' . wp_json_encode( Settings::$color_schemes, $flags ) . ';',
+					'const cbhInlineHighlighting = ' . wp_json_encode( Inline_Code::is_enabled(), $flags ) . ';',
 				)
 			),
 			'before'
@@ -1542,6 +1543,35 @@ class Blocks {
 		}
 
 		return strtr( $html, $map );
+	}
+
+	/**
+	 * Highlight a short inline code snippet for front-end output.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param  string $code        Plain code text.
+	 * @param  string $prism_slug  Prism language slug from `data-wzcbh-lang`.
+	 * @return string Escaped plain text or token spans.
+	 */
+	public static function highlight_inline_snippet( string $code, string $prism_slug ): string {
+		$languages = array_fill_keys( array_keys( self::get_languages() ), true );
+		if ( ! isset( $languages[ $prism_slug ] ) || 'text' === $prism_slug ) {
+			return self::escape_plain_text( $code );
+		}
+
+		$hljs_lang = self::get_hljs_language( $prism_slug );
+		if ( '' === $hljs_lang ) {
+			return self::escape_plain_text( $code );
+		}
+
+		try {
+			self::load_highlighter();
+
+			return self::remap_token_classes( self::get_highlighter()->highlight( $hljs_lang, $code )->value );
+		} catch ( \Exception $e ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found
+			return self::escape_plain_text( $code );
+		}
 	}
 
 	/**

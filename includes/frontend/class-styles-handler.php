@@ -30,7 +30,7 @@ class Styles_Handler {
 	 */
 	public function __construct() {
 		Hook_Registry::add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_assets' ) );
-		Hook_Registry::add_filter( 'render_block_core/code', array( $this, 'enqueue_on_render' ), 5, 2 );
+		Hook_Registry::add_filter( 'render_block', array( $this, 'enqueue_on_render' ), 5, 2 );
 	}
 
 	/**
@@ -106,8 +106,18 @@ class Styles_Handler {
 			return $block_content;
 		}
 
+		$has_code_block = isset( $block['blockName'] ) && 'core/code' === $block['blockName'];
+		$has_inline     = Inline_Code::is_enabled() && Inline_Code::html_has_flagged_inline_code( $block_content );
+
+		if ( ! $has_code_block && ! $has_inline ) {
+			return $block_content;
+		}
+
 		$this->enqueue_mode_assets();
-		self::enqueue_color_scheme( Settings::sanitize_block_color_scheme( (string) ( $block['attrs']['colorScheme'] ?? '' ) ) );
+
+		if ( $has_code_block ) {
+			self::enqueue_color_scheme( Settings::sanitize_block_color_scheme( (string) ( $block['attrs']['colorScheme'] ?? '' ) ) );
+		}
 
 		return $block_content;
 	}
@@ -141,6 +151,10 @@ class Styles_Handler {
 	 */
 	private static function post_has_code_block( \WP_Post $post ): bool {
 		if ( has_block( 'core/code', $post ) ) {
+			return true;
+		}
+
+		if ( Inline_Code::is_enabled() && false !== strpos( $post->post_content, 'data-wzcbh-lang' ) ) {
 			return true;
 		}
 

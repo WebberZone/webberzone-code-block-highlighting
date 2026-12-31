@@ -243,19 +243,20 @@ class Settings {
 	 */
 	public static function get_defaults(): array {
 		return array(
-			'highlighting-mode'    => 'client',
-			'color-scheme'         => 'prism-onedark',
-			'dark-color-scheme'    => '',
-			'dark-mode-method'     => 'media',
-			'dark-mode-selector'   => '[data-theme="dark"]',
-			'copy-to-clipboard'    => 1,
-			'download-button'      => 1,
-			'show-language-label'  => 1,
-			'show-file-name'       => 1,
-			'file-name-style'      => 'tab',
-			'auto-detect-language' => 0,
-			'default-lang'         => '',
-			'font-size'            => 0,
+			'highlighting-mode'        => 'client',
+			'color-scheme'             => 'prism-onedark',
+			'dark-color-scheme'        => '',
+			'dark-mode-method'         => 'media',
+			'dark-mode-selector'       => '[data-theme="dark"]',
+			'copy-to-clipboard'        => 1,
+			'download-button'          => 1,
+			'show-language-label'      => 1,
+			'show-file-name'           => 1,
+			'file-name-style'          => 'tab',
+			'auto-detect-language'     => 0,
+			'inline-code-highlighting' => 0,
+			'default-lang'             => '',
+			'font-size'                => 0,
 		);
 	}
 
@@ -288,6 +289,13 @@ class Settings {
 					'desc'    => __( 'Server-side mode only. Detect the language of code blocks that have none set, and highlight them. Blocks set to Plain Text are left as they are, and blocks that do not clearly match a language stay plain.', 'webberzone-code-block-highlighting' ),
 					'type'    => 'checkbox',
 					'default' => $defaults['auto-detect-language'],
+				),
+				array(
+					'id'      => 'inline-code-highlighting',
+					'name'    => __( 'Inline Code Highlighting', 'webberzone-code-block-highlighting' ),
+					'desc'    => __( 'Syntax highlighting for inline code in paragraphs and other rich-text blocks. Use the format toolbar language control after applying the inline code format. Styling follows the active color scheme.', 'webberzone-code-block-highlighting' ),
+					'type'    => 'checkbox',
+					'default' => $defaults['inline-code-highlighting'],
 				),
 				array(
 					'id'      => 'color-scheme',
