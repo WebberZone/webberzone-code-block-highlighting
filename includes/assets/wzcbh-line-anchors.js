@@ -5,10 +5,13 @@
 	var i18n = typeof wzcbhLineAnchorI18n !== 'undefined' ? wzcbhLineAnchorI18n : {};
 	var strLine = i18n.line || 'Line %d';
 	var strCopied = i18n.copied || 'Link copied.';
+	var strCopiedVisible = i18n.copiedVisible || 'Copied!';
 	var strCopyError = i18n.copyError || 'Unable to copy the link.';
 	var lastClicked = {};
 	var enhanceTimer = 0;
 	var applyingHash = false;
+	var copyFeedbackTimer = 0;
+	var scrollRetryTimers = [];
 
 	function sprintf1( template, value ) {
 		return String( template ).replace( '%d', String( value ) ).replace( '%1$d', String( value ) );
@@ -34,6 +37,51 @@
 		setTimeout( function () {
 			region.textContent = message;
 		}, 50 );
+	}
+
+	function getCopyFeedback() {
+		var el = document.getElementById( 'wzcbh-line-copy-feedback' );
+		if ( el ) {
+			return el;
+		}
+		el = document.createElement( 'span' );
+		el.id = 'wzcbh-line-copy-feedback';
+		el.className = 'wzcbh-line-copy-feedback';
+		el.setAttribute( 'aria-hidden', 'true' );
+		document.body.appendChild( el );
+		return el;
+	}
+
+	function showCopyFeedback( anchor, message ) {
+		var tip = getCopyFeedback();
+		var rect;
+		var top;
+		var left;
+
+		if ( ! anchor ) {
+			return;
+		}
+
+		rect = anchor.getBoundingClientRect();
+		tip.textContent = message;
+		tip.classList.add( 'is-visible' );
+
+		top = rect.top;
+		left = rect.right + 8;
+		if ( left + tip.offsetWidth > window.innerWidth - 8 ) {
+			left = Math.max( 8, rect.left - tip.offsetWidth - 8 );
+		}
+		if ( top < getFixedTopOffset() + 4 ) {
+			top = getFixedTopOffset() + 4;
+		}
+
+		tip.style.top = top + 'px';
+		tip.style.left = left + 'px';
+
+		clearTimeout( copyFeedbackTimer );
+		copyFeedbackTimer = setTimeout( function () {
+			tip.classList.remove( 'is-visible' );
+		}, 2000 );
 	}
 
 	function copyText( text ) {
@@ -213,20 +261,7 @@
 		} );
 	}
 
-	function highlightServerLines( pre, start, end ) {
-		var lines = pre.querySelectorAll( '.wzcbh-line' );
-		var found = false;
-		lines.forEach( function ( line ) {
-			var num = parseInt( line.getAttribute( 'data-line-number' ) || '0', 10 );
-			if ( num >= start && num <= end ) {
-				line.classList.add( 'wzcbh-hash-highlight' );
-				found = true;
-			}
-		} );
-		return found;
-	}
-
-	function highlightClientLines( pre, startLine, endLine ) {
+	function highlightLines( pre, startLine, endLine ) {
 		var gutter = getGutter( pre );
 		var rows;
 		var first;
@@ -246,6 +281,9 @@
 		}
 		first = rows[ from ];
 		last = rows[ to ];
+		if ( 'static' === window.getComputedStyle( pre ).position ) {
+			pre.style.position = 'relative';
+		}
 		preRect = pre.getBoundingClientRect();
 		overlay = document.createElement( 'div' );
 		overlay.className = 'wzcbh-hash-highlight-overlay';
@@ -253,22 +291,126 @@
 		overlay.style.top = first.getBoundingClientRect().top - preRect.top + pre.scrollTop + 'px';
 		overlay.style.height =
 			last.getBoundingClientRect().bottom - first.getBoundingClientRect().top + 'px';
+		// Prism places the gutter in the pre's left padding, and some themes let
+		// that gutter sit outside the pre border box. Span from the gutter edge
+		// through the code so client and server highlights match.
+		overlay.style.left =
+			Math.min( 0, gutter.getBoundingClientRect().left - preRect.left ) + pre.scrollLeft + 'px';
+		overlay.style.right = '0';
 		pre.appendChild( overlay );
 	}
 
-	function scrollToTarget( target ) {
-		var reduce = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+	function getFixedTopOffset() {
+		var offset = 0;
+		var nodes;
+		var i;
+		var el;
+		var style;
+		var rect;
+
+		nodes = document.body ? document.body.querySelectorAll( '*' ) : [];
+		for ( i = 0; i < nodes.length; i++ ) {
+			el = nodes[ i ];
+			style = window.getComputedStyle( el );
+			if ( 'fixed' !== style.position && 'sticky' !== style.position ) {
+				continue;
+			}
+			rect = el.getBoundingClientRect();
+			if ( rect.height <= 0 || rect.width <= 0 ) {
+				continue;
+			}
+			if ( rect.bottom <= 0 || rect.top > 8 ) {
+				continue;
+			}
+			if ( rect.height > window.innerHeight / 2 ) {
+				continue;
+			}
+			if ( rect.bottom > offset ) {
+				offset = rect.bottom;
+			}
+		}
+		return offset;
+	}
+
+	function prefersReducedMotion() {
+		return window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+	}
+
+	function clearScrollRetries() {
+		scrollRetryTimers.forEach( function ( timer ) {
+			clearTimeout( timer );
+		} );
+		scrollRetryTimers = [];
+	}
+
+	function scrollTargetClearOfHeaders( target, center, behavior ) {
+		var header;
+		var rect;
+		var usable;
+		var desiredTop;
+		var delta;
+
+		if ( ! target ) {
+			return;
+		}
+
+		header = getFixedTopOffset();
+		rect = target.getBoundingClientRect();
+		usable = Math.max( window.innerHeight - header, rect.height );
+
+		if ( center ) {
+			desiredTop = header + ( usable - rect.height ) / 2;
+		} else if ( rect.top < header + 4 ) {
+			desiredTop = header + 4;
+		} else if ( rect.bottom > window.innerHeight - 4 ) {
+			desiredTop = window.innerHeight - rect.height - 4;
+		} else {
+			return;
+		}
+
+		delta = rect.top - desiredTop;
+		if ( Math.abs( delta ) < 1 ) {
+			return;
+		}
+
+		window.scrollBy( {
+			top: delta,
+			left: 0,
+			behavior: behavior || 'auto',
+		} );
+	}
+
+	function retryScrollClearOfHeaders( target, center ) {
+		scrollTargetClearOfHeaders( target, center, 'auto' );
+	}
+
+	function scrollToTarget( target, center ) {
+		var reduce = prefersReducedMotion();
+
 		if ( ! target ) {
 			return;
 		}
 		if ( typeof target.focus === 'function' ) {
 			target.focus( { preventScroll: true } );
 		}
-		target.scrollIntoView( {
-			block: 'center',
-			inline: 'nearest',
-			behavior: reduce ? 'auto' : 'smooth',
-		} );
+		clearScrollRetries();
+		scrollTargetClearOfHeaders( target, center, reduce ? 'auto' : 'smooth' );
+		// Native fragment scrolling can run after the line id is inserted.
+		scrollRetryTimers.push(
+			setTimeout( function () {
+				retryScrollClearOfHeaders( target, center );
+			}, 0 )
+		);
+		scrollRetryTimers.push(
+			setTimeout( function () {
+				retryScrollClearOfHeaders( target, center );
+			}, 60 )
+		);
+		scrollRetryTimers.push(
+			setTimeout( function () {
+				retryScrollClearOfHeaders( target, center );
+			}, 200 )
+		);
 	}
 
 	function applyHash( fromClick ) {
@@ -296,6 +438,7 @@
 		}
 
 		enhanceBlock( pre );
+		document.documentElement.style.scrollPaddingTop = getFixedTopOffset() + 'px';
 
 		lineStart = getLineStart( pre );
 		start = parsed.start;
@@ -322,16 +465,10 @@
 			}
 
 			window.requestAnimationFrame( function () {
-				if ( ! highlightServerLines( pre, start, end ) ) {
-					highlightClientLines( pre, start, end );
-				}
+				highlightLines( pre, start, end );
 
 				target = document.getElementById( lineHash( parsed.blockId, start ) );
-				if ( ! fromClick ) {
-					scrollToTarget( target );
-				} else if ( target ) {
-					target.scrollIntoView( { block: 'nearest', inline: 'nearest' } );
-				}
+				scrollToTarget( target, ! fromClick );
 				applyingHash = false;
 			} );
 		} )();
@@ -393,9 +530,11 @@
 		copyText( pageUrl( hash ) ).then(
 			function () {
 				announce( strCopied );
+				showCopyFeedback( anchor, strCopiedVisible );
 			},
 			function () {
 				announce( strCopyError );
+				showCopyFeedback( anchor, strCopyError );
 			}
 		);
 	}
@@ -408,6 +547,15 @@
 		if ( parseHash( location.hash ) ) {
 			applyHash( true );
 		}
+	} );
+	window.addEventListener( 'load', function () {
+		var parsed = parseHash( location.hash );
+		var target;
+		if ( ! parsed ) {
+			return;
+		}
+		target = document.getElementById( lineHash( parsed.blockId, parsed.start ) );
+		retryScrollClearOfHeaders( target, true );
 	} );
 
 	if ( 'MutationObserver' in window ) {

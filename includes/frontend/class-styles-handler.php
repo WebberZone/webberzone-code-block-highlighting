@@ -491,9 +491,10 @@ class Styles_Handler {
 			'var wzcbhLineAnchorI18n = ' . wp_json_encode(
 				array(
 					/* translators: %d: line number */
-					'line'      => __( 'Line %d', 'webberzone-code-block-highlighting' ),
-					'copied'    => __( 'Link copied.', 'webberzone-code-block-highlighting' ),
-					'copyError' => __( 'Unable to copy the link.', 'webberzone-code-block-highlighting' ),
+					'line'          => __( 'Line %d', 'webberzone-code-block-highlighting' ),
+					'copied'        => __( 'Link copied.', 'webberzone-code-block-highlighting' ),
+					'copiedVisible' => __( 'Copied!', 'webberzone-code-block-highlighting' ),
+					'copyError'     => __( 'Unable to copy the link.', 'webberzone-code-block-highlighting' ),
 				),
 				JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
 			) . ';',

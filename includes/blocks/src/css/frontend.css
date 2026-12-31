@@ -183,11 +183,25 @@ div.code-toolbar > .toolbar > .toolbar-item > span:focus {
 	z-index: 1;
 	cursor: pointer;
 	text-decoration: none;
-	scroll-margin-top: 2em;
+	scroll-margin-top: 3.5em;
+	scroll-margin-bottom: 1em;
 }
 
-.wzcbh-line-anchor:hover,
-.wzcbh-line-anchor:focus {
+.admin-bar .wzcbh-line-anchor {
+	scroll-margin-top: calc(var(--wp-admin--admin-bar--height, 32px) + 1em);
+}
+
+.wzcbh-line-anchor:hover {
+	outline: none;
+}
+
+.wzcbh-line-anchor:focus-visible {
+	outline: 2px solid hsla(24, 90%, 42%, 1);
+	outline-offset: -2px;
+	box-shadow: inset 0 0 0 1px #fff, 0 0 0 2px hsla(24, 90%, 42%, 1);
+}
+
+.wzcbh-line-anchor:focus:not(:focus-visible) {
 	outline: none;
 }
 
@@ -199,9 +213,22 @@ div.code-toolbar > .toolbar > .toolbar-item > span:focus {
 	background: hsla(0, 0%, 50%, 0.2);
 }
 
-.wzcbh-line-anchor:focus-visible {
-	outline: 2px solid var(--wzcbh-toolbar-outline);
-	outline-offset: -2px;
+.wzcbh-line-copy-feedback {
+	position: fixed;
+	z-index: 100000;
+	padding: var(--wzcbh-toolbar-padding);
+	border-radius: var(--wzcbh-toolbar-radius);
+	background: var(--wzcbh-toolbar-bg);
+	color: var(--wzcbh-toolbar-color);
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+	font-size: 0.8em;
+	line-height: 1.4;
+	pointer-events: none;
+	opacity: 0;
+}
+
+.wzcbh-line-copy-feedback.is-visible {
+	opacity: 1;
 }
 
 .wzcbh-line-anchor__label {
@@ -218,32 +245,16 @@ div.code-toolbar > .toolbar > .toolbar-item > span:focus {
 }
 
 /**
- * Hash-target highlight. Matches `.wzcbh-highlighted-line` so a linked line
- * reads the same in client and server mode. The overlay is used when the
- * client-mode markup has no per-line spans.
+ * Hash-target highlight. The overlay spans the gutter and the code so a
+ * linked line reads the same in client and server mode.
  */
-.wzcbh-line.wzcbh-hash-highlight,
-.wzcbh-hash-highlight-overlay {
-	background: hsla(24, 85%, 55%, 0.22);
-	background: linear-gradient(to right, hsla(24, 85%, 55%, 0.28) 70%, hsla(24, 85%, 55%, 0.04));
-	box-shadow: inset 3px 0 0 hsla(24, 90%, 52%, 0.9);
-}
-
-.wzcbh-line.wzcbh-hash-highlight {
-	display: block;
-	margin: 0 -1em;
-	padding: 0 1em;
-}
-
-pre[class*="language-"].line-numbers .wzcbh-line.wzcbh-hash-highlight {
-	margin-left: -0.5em;
-	padding-left: 0.5em;
-}
-
 .wzcbh-hash-highlight-overlay {
 	position: absolute;
 	left: 0;
 	right: 0;
 	pointer-events: none;
 	z-index: 0;
+	background: hsla(24, 85%, 55%, 0.22);
+	background: linear-gradient(to right, hsla(24, 85%, 55%, 0.28) 70%, hsla(24, 85%, 55%, 0.04));
+	box-shadow: inset 3px 0 0 hsla(24, 90%, 52%, 0.9);
 }
