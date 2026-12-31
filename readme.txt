@@ -4,7 +4,7 @@ Donate link: https://webberzone.com/go/donate-wz
 Tags: syntax highlighting, code block, prism, gutenberg, code highlighting
 Requires at least: 6.6
 Tested up to: 7.2
-Stable tag: 1.4.2
+Stable tag: 1.5.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -180,6 +180,9 @@ Please report security bugs found in the source code of the WebberZone Code Bloc
 
 = 1.5.0 =
 
+Release date: 1 January 2027
+Release post: https://webberzone.com/announcements/code-block-highlighting-v1-5/
+
 **Added**
 
 * Shareable line-number links on code blocks with line numbers on. Each numbered block on a page gets its own id so several blocks can be linked independently. Click a line number to copy a URL and show a Copied! confirmation; opening the link scrolls to the line, highlights the gutter and code, and expands a collapsed max-height block first. Shift-click a second line for a range link. Works in client-side and server-side highlighting.
@@ -203,7 +206,7 @@ Please report security bugs found in the source code of the WebberZone Code Bloc
 **Fixed**
 
 * The first-run setup prompt now appears after activation without resetting existing settings.
-* One Dark theme colours that failed WCAG AA contrast on the code block background, including comments, tags, toolbar labels, and template-string punctuation.
+* One Dark theme colors that failed WCAG AA contrast on the code block background, including comments, tags, toolbar labels, and template-string punctuation.
 * Pressing Enter in the setup wizard went to the previous step instead of advancing.
 
 = Earlier versions =
