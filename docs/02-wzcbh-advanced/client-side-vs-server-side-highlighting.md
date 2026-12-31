@@ -15,11 +15,11 @@ toc: true
 
 ## Client-side mode (default)
 
-<a href="https://prismjs.com/" target="_blank" rel="noopener">Prism.js</a> loads in the visitor's browser and highlights the code on page load. The Prism JS bundle (containing all bundled grammars and plugins) and the active theme CSS are enqueued on pages that contain at least one code block. Interactive toolbar features (copy-to-clipboard, expand/collapse, and the language label) are all available in this mode.
+<a href="https://prismjs.com/" target="_blank" rel="noopener">Prism.js</a> loads in the visitor's browser and highlights the code on page load. The Prism JS bundle (containing all bundled grammars and plugins) and the active theme CSS are enqueued on pages that contain at least one code block. Interactive toolbar features (copy-to-clipboard, expand/collapse, and the language label) are all available in this mode. Line-number links use the same shared script as server-side mode.
 
 ## Server-side mode
 
-<a href="https://github.com/scrivo/highlight.php" target="_blank" rel="noopener">highlight.php</a> runs during WordPress page rendering and pre-bakes the highlighted token spans directly into the HTML. Blocks highlighted this way need no Prism.js. Pages with a block too large for the server load Prism.js for that block only (see **Large code blocks** below). The active Prism theme CSS, `frontend.css`, `hljs-server-mode.css`, and a lightweight script (`hljs-clipboard.js`) for copy-to-clipboard and expand/collapse are enqueued.
+<a href="https://github.com/scrivo/highlight.php" target="_blank" rel="noopener">highlight.php</a> runs during WordPress page rendering and pre-bakes the highlighted token spans directly into the HTML. Blocks highlighted this way need no Prism.js. Pages with a block too large for the server load Prism.js for that block only (see **Large code blocks** below). The active Prism theme CSS, `frontend.css`, `hljs-server-mode.css`, a lightweight script (`hljs-clipboard.js`) for copy-to-clipboard and expand/collapse, and the shared line-anchor script are enqueued.
 
 This mode is suitable for:
 

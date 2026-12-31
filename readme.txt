@@ -180,6 +180,11 @@ Please report security bugs found in the source code of the WebberZone Code Bloc
 
 = 1.5.0 =
 
+**Added**
+
+* Shareable line-number links on code blocks with line numbers on. Each numbered block on a page gets its own id so several blocks can be linked independently. Click a line number to copy a URL and show a Copied! confirmation; opening the link scrolls to the line, highlights the gutter and code, and expands a collapsed max-height block first. Shift-click a second line for a range link. Works in client-side and server-side highlighting.
+* Line numbers are keyboard-focusable links with names such as "Line 12" for screen readers.
+
 **Changed**
 
 * The setup wizard uses the same highlighting mode, color scheme, and default language options as Settings, including the One Dark default and language autocomplete. Start the wizard from Settings at any time.

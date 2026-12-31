@@ -116,6 +116,17 @@ class Blocks {
 	protected static $blocked_download_extensions = null;
 
 	/**
+	 * Line-numbered code blocks rendered during this request.
+	 *
+	 * Used to give each such block a stable `wzcbh-N` id for line anchors.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @var int
+	 */
+	protected static $line_anchor_index = 0;
+
+	/**
 	 * Executable file extensions a download title may not keep.
 	 *
 	 * @since 1.4.0
@@ -488,6 +499,10 @@ class Blocks {
 			$block_content = $this->render_code_block_server( $block_content, $params );
 		} else {
 			$block_content = $this->render_code_block_client( $block_content, $params );
+		}
+
+		if ( $params['line_numbers'] ) {
+			$block_content = self::add_line_anchor_id( $block_content );
 		}
 
 		$has_tab       = self::has_file_tab( $params );
@@ -1619,6 +1634,36 @@ class Blocks {
 		self::$blocked_download_extensions = null;
 		self::$auto_detect_used            = 0;
 		self::$auto_detect_limit           = null;
+		self::$line_anchor_index           = 0;
+	}
+
+	/**
+	 * Give a line-numbered block the next `wzcbh-N` id used by line-anchor links.
+	 *
+	 * The id is assigned at render time only, so saved markup stays core's and
+	 * deactivating the plugin leaves posts valid. Blocks without line numbers
+	 * are left unchanged and do not consume an index.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param  string $block_content Rendered block HTML.
+	 * @return string
+	 */
+	protected static function add_line_anchor_id( string $block_content ): string {
+		++self::$line_anchor_index;
+		$id = 'wzcbh-' . self::$line_anchor_index;
+
+		return self::rewrite_tag_attributes(
+			$block_content,
+			array(
+				'pre' => array(
+					'attrs' => array(
+						'id'               => $id,
+						'data-wzcbh-block' => $id,
+					),
+				),
+			)
+		);
 	}
 
 	/**
