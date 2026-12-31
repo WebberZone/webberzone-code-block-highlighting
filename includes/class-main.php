@@ -91,6 +91,7 @@ final class Main {
 
 		$this->blocks = new Frontend\Blocks();
 		$this->styles = new Frontend\Styles_Handler();
+		new Frontend\Inline_Code();
 
 		Hook_Registry::add_action( 'init', array( $this, 'init_admin' ) );
 
