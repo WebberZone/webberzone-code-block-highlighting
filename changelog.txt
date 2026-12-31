@@ -1,3 +1,34 @@
+= 1.5.0 =
+
+Release date: 1 January 2027
+Release post: https://webberzone.com/announcements/code-block-highlighting-v1-5/
+
+**Added**
+
+* Shareable line-number links on code blocks with line numbers on. Each numbered block on a page gets its own id so several blocks can be linked independently. Click a line number to copy a URL and show a Copied! confirmation; opening the link scrolls to the line, highlights the gutter and code, and expands a collapsed max-height block first. Shift-click a second line for a range link. Works in client-side and server-side highlighting.
+* Line numbers are keyboard-focusable links with names such as "Line 12" for screen readers.
+* Optional inline code syntax highlighting in rich text, with an Inline Code Highlighting setting on the settings page. Uses the active color scheme in client-side and server-side modes.
+* Inline code language in the block toolbar (under More): set a language after core Inline code is applied, clear it with No language, and see the active language on the control while that snippet is selected.
+* Expiration dates and dismissal scopes for admin notices.
+
+**Changed**
+
+* The setup wizard uses the same highlighting mode, color scheme, and default language options as Settings, including the One Dark default and language autocomplete. Start the wizard from Settings at any time.
+* The Default Language setting now uses a searchable dropdown with autocomplete instead of a free-text field.
+* Admin notices can now appear on network admin screens.
+* Settings reset confirmations now use accessible dialogs.
+* Meta box field labels now link to their controls, and option groups expose an accessible name for screen readers.
+
+**Deprecated**
+
+* The `window.WZTomSelectSettings` JavaScript global was renamed to `window.WZCBHTomSelectSettings`. Update any custom scripts that read the language autocomplete data.
+
+**Fixed**
+
+* The first-run setup prompt now appears after activation without resetting existing settings.
+* One Dark theme colors that failed WCAG AA contrast on the code block background, including comments, tags, toolbar labels, and template-string punctuation.
+* Pressing Enter in the setup wizard went to the previous step instead of advancing.
+
 = 1.4.2 =
 
 Release date: 28 November 2026
