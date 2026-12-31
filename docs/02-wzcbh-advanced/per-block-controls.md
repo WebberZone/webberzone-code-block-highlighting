@@ -25,7 +25,9 @@ The [`wzcbh_languages`](https://webberzone.dev/webberzone-code-block-highlightin
 
 Toggle to show or hide line numbers on this block. When enabled, a **Start Line** field appears. Set this to a whole number from 1 to 1,000,000 to begin numbering from that value: useful when showing a code excerpt that starts partway through a file.
 
-When line numbers are on, each number is a link to that line. Click a number to copy a shareable URL such as `https://example.com/post/#wzcbh-1-L12`. Shift-click a second number to link a range, such as `#wzcbh-1-L5-L10`. Opening that URL scrolls to the line, highlights it, and expands the block if a max height had collapsed it. Each line-numbered block on the page gets its own id (`wzcbh-1`, `wzcbh-2`, and so on), so several blocks can be linked independently. Blocks with line numbers off are unchanged.
+When line numbers are on, each number is a link to that line. Click a number to copy a shareable URL such as `https://example.com/post/#wzcbh-1-L12`. Shift-click a second number to link a range, such as `#wzcbh-1-L5-L10`. Opening that URL scrolls to the line, highlights it, and expands the block if a max height had collapsed it. Each line-numbered block on the page gets its own link identifier (`wzcbh-1`, `wzcbh-2`, and so on), so several blocks can be linked independently. Existing WordPress HTML anchors remain intact. Blocks with line numbers off are unchanged.
+
+Line links follow the order of numbered blocks as rendered. If you insert, remove or reorder numbered blocks, or change their line numbers, check any links you have previously shared.
 
 ## File Name or Title
 

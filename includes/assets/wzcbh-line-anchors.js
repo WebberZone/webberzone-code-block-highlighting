@@ -232,7 +232,8 @@
 	}
 
 	function findPre( blockId ) {
-		return document.getElementById( blockId ) || document.querySelector( 'pre[data-wzcbh-block="' + blockId + '"]' );
+		return document.querySelector( 'pre.line-numbers[data-wzcbh-block="' + blockId + '"]' ) ||
+			document.querySelector( 'pre.line-numbers[id="' + blockId + '"]' );
 	}
 
 	function expandIfNeeded( pre ) {

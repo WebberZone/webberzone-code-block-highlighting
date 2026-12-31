@@ -15,7 +15,7 @@ toc: true
 
 ## Client-side mode (default)
 
-<a href="https://prismjs.com/" target="_blank" rel="noopener">Prism.js</a> loads in the visitor's browser and highlights the code on page load. The Prism JS bundle (containing all bundled grammars and plugins) and the active theme CSS are enqueued on pages that contain at least one code block. Interactive toolbar features (copy-to-clipboard, expand/collapse, and the language label) are all available in this mode. Line-number links use the same shared script as server-side mode.
+<a href="https://prismjs.com/" target="_blank" rel="noopener">Prism.js</a> loads in the visitor's browser and highlights the code on page load. The Prism JS bundle (containing all bundled grammars and plugins) and the active theme CSS are enqueued on pages containing a code block or inline code marked for highlighting when that option is enabled. Interactive toolbar features (copy-to-clipboard, expand/collapse, and the language label) are all available in this mode. Line-number links use the same shared script as server-side mode.
 
 ## Server-side mode
 
@@ -36,7 +36,7 @@ highlight.php slows sharply as a block grows, and that work runs while the page 
 
 A block over either limit is highlighted in the visitor's browser with Prism.js instead, using the same theme. Prism.js loads only on pages that contain such a block, so other pages stay free of it. The same fallback applies if highlight.php fails on a block. Blocks set to **Plain Text** or with no language are never sent to the fallback. GraphQL has no server-side grammar, so GraphQL blocks always use the fallback.
 
-The per-page limit and the browser fallback apply to front-end pages only. In feeds, the REST API, AJAX requests, WP-CLI and admin screens, nothing runs Prism.js, so a block over the per-block limit is shown as plain text and there is no per-page limit.
+The server-side per-block and cumulative limits apply to all requests. The browser fallback is available only on front-end pages. In feeds, the REST API, AJAX requests, WP-CLI and admin screens, blocks that exceed either limit are shown as plain text.
 
 The fallback has its own limits, and blocks over them are shown as plain text in the active theme:
 

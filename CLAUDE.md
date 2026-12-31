@@ -152,7 +152,7 @@ Always `require` the generated `.asset.php` manifest before enqueueing block scr
 
 **Attribute clamps** — `render_code_block()` clamps `lineNumbersStart` to 1–1000000 (the REST arg carries the same `maximum`) and `maxHeight` to 0–100000; unbounded values overflowed the line-number arithmetic. The clamps are inline ternaries, kept cheap on purpose because they run on the common path. Keep both bounds in sync if either changes.
 
-**Line-number anchors** — only blocks with line numbers on get a render-time `id`/`data-wzcbh-block` of `wzcbh-N`, numbered in render order for the request. Saved markup stays core's. `wzcbh-line-anchors.js` is shared by both modes: it turns gutter rows into `#wzcbh-N-L12` links, supports `L5-L10` ranges, copies the URL, highlights the target, and expands a collapsed block. Hash line numbers are the displayed numbers, so they follow `data-start`. Blocks without line numbers get no id and the script ignores them.
+**Line-number anchors** — only blocks with line numbers on get a render-time `data-wzcbh-block` of `wzcbh-N`, numbered in render order for the request. The generated HTML `id` is used only if the block has no existing anchor. Saved markup stays core's. `wzcbh-line-anchors.js` is shared by both modes: it turns gutter rows into `#wzcbh-N-L12` links, supports `L5-L10` ranges, copies the URL, highlights the target, and expands a collapsed block. Hash line numbers are the displayed numbers, so they follow `data-start`. Blocks without line numbers get no id and the script ignores them.
 
 **`hljs-server-mode.css`** — only handles `.wzcbh-highlighted-line` line highlighting; font-size, line-numbers gutter, and word-wrap are all in `frontend.css` (webpack build), loaded in both modes.
 

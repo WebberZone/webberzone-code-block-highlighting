@@ -1726,11 +1726,11 @@ class Blocks {
 	}
 
 	/**
-	 * Give a line-numbered block the next `wzcbh-N` id used by line-anchor links.
+	 * Give a line-numbered block the next `wzcbh-N` key used by line-anchor links.
 	 *
-	 * The id is assigned at render time only, so saved markup stays core's and
-	 * deactivating the plugin leaves posts valid. Blocks without line numbers
-	 * are left unchanged and do not consume an index.
+	 * Keep any existing HTML anchor so links to the original block still work.
+	 * The generated key is assigned at render time only, so saved markup stays
+	 * core's. Blocks without line numbers do not consume an index.
 	 *
 	 * @since 1.5.0
 	 *
@@ -1739,19 +1739,20 @@ class Blocks {
 	 */
 	protected static function add_line_anchor_id( string $block_content ): string {
 		++self::$line_anchor_index;
-		$id = 'wzcbh-' . self::$line_anchor_index;
+		$id        = 'wzcbh-' . self::$line_anchor_index;
+		$processor = new \WP_HTML_Tag_Processor( $block_content );
 
-		return self::rewrite_tag_attributes(
-			$block_content,
-			array(
-				'pre' => array(
-					'attrs' => array(
-						'id'               => $id,
-						'data-wzcbh-block' => $id,
-					),
-				),
-			)
-		);
+		if ( ! $processor->next_tag( array( 'tag_name' => 'PRE' ) ) ) {
+			return $block_content;
+		}
+
+		$existing_id = $processor->get_attribute( 'id' );
+		if ( ! is_string( $existing_id ) || '' === $existing_id ) {
+			$processor->set_attribute( 'id', $id );
+		}
+		$processor->set_attribute( 'data-wzcbh-block', $id );
+
+		return $processor->get_updated_html();
 	}
 
 	/**

@@ -155,7 +155,7 @@ Yes. When server-side mode is enabled, syntax colours are baked into the HTML on
 
 = Does Prism.js load on every page? =
 
-No. Theme CSS and (in client-side mode) Prism JS are only enqueued on pages that contain at least one code block. All other pages are unaffected. Use the `wzcbh_force_load_assets` filter to override this behaviour if needed.
+No. Theme CSS and (in client-side mode) Prism JS are only enqueued on pages containing a code block or inline code marked for highlighting when that option is enabled. Use the `wzcbh_force_load_assets` filter to override this behavior if needed.
 
 = How do I highlight specific lines in a code block? =
 
@@ -186,7 +186,7 @@ Release post: https://webberzone.com/announcements/code-block-highlighting-v1-5/
 
 **Added**
 
-* Shareable line-number links on code blocks with line numbers on. Each numbered block on a page gets its own id so several blocks can be linked independently. Click a line number to copy a URL and show a Copied! confirmation; opening the link scrolls to the line, highlights the gutter and code, and expands a collapsed max-height block first. Shift-click a second line for a range link. Works in client-side and server-side highlighting.
+* Shareable line-number links on code blocks with line numbers on. Each numbered block gets its own line-link identifier, preserving existing HTML anchors. Click a line number to copy a URL and show a Copied! confirmation; opening the link scrolls to the line, highlights the gutter and code, and expands a collapsed max-height block first. Shift-click a second line for a range link. Works in client-side and server-side highlighting.
 * Line numbers are keyboard-focusable links with names such as "Line 12" for screen readers.
 * Optional inline code syntax highlighting in rich text, with an Inline Code Highlighting setting on the settings page. Uses the active color scheme in client-side and server-side modes.
 * Inline code language in the block toolbar (under More): set a language after core Inline code is applied, clear it with No language, and see the active language on the control while that snippet is selected.
