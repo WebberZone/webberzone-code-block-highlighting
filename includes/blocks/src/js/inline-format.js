@@ -2,21 +2,20 @@
  * Rich-text format for inline code language (data-wzcbh-lang).
  */
 
-import { RichTextToolbarButton } from '@wordpress/block-editor';
-import { DropdownMenu } from '@wordpress/components';
-import { __ } from '@wordpress/i18n';
+import { ToolbarDropdownMenu } from '@wordpress/components';
+import { __, sprintf } from '@wordpress/i18n';
 
 /* global cbhLanguages, cbhInlineHighlighting, wzcbhHasCoreInlineCode */
 
 const FORMAT_NAME = 'wzcbh/inline-code-lang';
 
 if ( typeof cbhInlineHighlighting !== 'undefined' && cbhInlineHighlighting ) {
-	const languageOptions = [
-		{
-			value: '',
-			label: __( 'Plain text', 'webberzone-code-block-highlighting' ),
-		},
-	];
+	const noLanguageLabel = __(
+		'No language',
+		'webberzone-code-block-highlighting'
+	);
+
+	const languageOptions = [];
 
 	if ( typeof cbhLanguages !== 'undefined' ) {
 		for ( const langSlug of Object.keys( cbhLanguages ) ) {
@@ -44,46 +43,88 @@ if ( typeof cbhInlineHighlighting !== 'undefined' && cbhInlineHighlighting ) {
 				return null;
 			}
 
-			const activeFormat = richTextApi.getActiveFormat( value, FORMAT_NAME );
-			const currentLang = activeFormat?.attributes?.['data-wzcbh-lang'] || '';
+			const inlineCodeRange = window.wzcbhGetCoreInlineCodeRange( value );
+			const langSpan =
+				inlineCodeRange &&
+				value.formats[ inlineCodeRange.start ]?.find(
+					( format ) => format.type === FORMAT_NAME
+				);
+			const currentLang = langSpan?.attributes?.['data-wzcbh-lang'] || '';
+			const currentLabel = currentLang
+				? languageOptions.find( ( option ) => option.value === currentLang )
+						?.label || currentLang
+				: noLanguageLabel;
+			const toolbarLabel = sprintf(
+				/* translators: %s: human-readable language name for the selected inline code */
+				__( 'Inline code language (%s)', 'webberzone-code-block-highlighting' ),
+				currentLabel
+			);
 
-			const controls = languageOptions.map( ( option ) => ( {
-				title: option.label,
-				isActive: currentLang === option.value,
-				onClick() {
-					if ( ! option.value ) {
-						onChange( richTextApi.removeFormat( value, FORMAT_NAME ) );
-						return;
-					}
+			function applyLanguageChoice( optionValue ) {
+				const range = window.wzcbhGetCoreInlineCodeRange( value );
+				if ( ! range ) {
+					return;
+				}
 
+				const record =
+					typeof window.wzcbhToRichTextRecord === 'function'
+						? window.wzcbhToRichTextRecord( value )
+						: value;
+
+				if ( ! optionValue ) {
 					onChange(
-						richTextApi.applyFormat( value, {
+						richTextApi.removeFormat(
+							record,
+							FORMAT_NAME,
+							range.start,
+							range.end
+						)
+					);
+					return;
+				}
+
+				onChange(
+					richTextApi.applyFormat(
+						record,
+						{
 							type: FORMAT_NAME,
 							attributes: {
-								'data-wzcbh-lang': option.value,
+								'data-wzcbh-lang': optionValue,
 							},
-						} )
-					);
-				},
-			} ) );
-
-			function renderLanguageToggle( toggleProps ) {
-				return (
-					<RichTextToolbarButton
-						icon="editor-code"
-						title={ __( 'Inline code language', 'webberzone-code-block-highlighting' ) }
-						onClick={ toggleProps.onToggle }
-						isActive={ toggleProps.isOpen || !! currentLang }
-					/>
+						},
+						range.start,
+						range.end
+					)
 				);
 			}
 
+			const clearLanguageControl = {
+				title: noLanguageLabel,
+				isActive: ! currentLang,
+				onClick() {
+					applyLanguageChoice( '' );
+				},
+			};
+
+			const languageControls = languageOptions.map( ( option ) => ( {
+				title: option.label,
+				isActive: currentLang === option.value,
+				onClick() {
+					applyLanguageChoice( option.value );
+				},
+			} ) );
+
+			const menuControls =
+				languageControls.length > 0
+					? [ [ clearLanguageControl ], languageControls ]
+					: [ [ clearLanguageControl ] ];
+
 			return (
-				<DropdownMenu
+				<ToolbarDropdownMenu
 					icon="editor-code"
-					label={ __( 'Inline code language', 'webberzone-code-block-highlighting' ) }
-					controls={ controls }
-					renderToggle={ renderLanguageToggle }
+					label={ toolbarLabel }
+					text={ currentLabel }
+					controls={ menuControls }
 				/>
 			);
 		},

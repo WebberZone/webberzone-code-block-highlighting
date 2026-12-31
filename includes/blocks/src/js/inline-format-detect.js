@@ -7,31 +7,105 @@
  * @return {boolean}
  */
 window.wzcbhHasCoreInlineCode = function ( value ) {
-	const activeFormats = window.wp.richText.getActiveFormats( value );
-	if ( activeFormats?.some( ( format ) => format?.type === 'core/code' ) ) {
-		return true;
+	return !! window.wzcbhGetCoreInlineCodeRange( value );
+};
+
+/**
+ * Character range covered by core/code around the current selection.
+ *
+ * Rich-text applyFormat/removeFormat no-op on a collapsed selection unless the
+ * format already exists at the caret; language changes need the full inline span.
+ *
+ * @param {import('@wordpress/rich-text').RichTextValue} value Rich text value.
+ * @return {{ start: number, end: number }|null}
+ */
+window.wzcbhGetCoreInlineCodeRange = function ( value ) {
+	const formats = value?.formats;
+	const textLength = value?.text?.length ?? 0;
+
+	if ( ! formats?.length || ! textLength ) {
+		return null;
 	}
 
-	if ( ! value?.formats?.length ) {
-		return false;
-	}
+	const hasCoreCode = ( index ) =>
+		formats[ index ]?.some( ( format ) => format.type === 'core/code' );
 
-	const start = typeof value.start === 'number' ? value.start : 0;
-	const end = typeof value.end === 'number' ? value.end : start;
-	const from = Math.min( start, end );
-	const to = Math.max( start, end );
-	const rangeEnd = to > from ? to : from + 1;
+	const ranges = [];
+	let rangeStart = null;
 
-	let charIndex = from;
-	while ( charIndex < rangeEnd ) {
-		const charFormats = value.formats[ charIndex ];
-		if ( charFormats?.some( ( format ) => format.type === 'core/code' ) ) {
-			return true;
+	for ( let index = 0; index <= textLength; index += 1 ) {
+		if ( hasCoreCode( index ) ) {
+			if ( rangeStart === null ) {
+				rangeStart = index;
+			}
+			continue;
 		}
-		charIndex += 1;
+
+		if ( rangeStart !== null ) {
+			ranges.push( { start: rangeStart, end: index } );
+			rangeStart = null;
+		}
 	}
 
-	const beforeIndex = from > 0 ? from - 1 : from;
-	const beforeFormats = value.formats[ beforeIndex ];
-	return beforeFormats?.some( ( format ) => format.type === 'core/code' ) ?? false;
+	if ( ! ranges.length ) {
+		return null;
+	}
+
+	const hasSelection =
+		typeof value.start === 'number' && typeof value.end === 'number';
+	if ( ! hasSelection ) {
+		return ranges.length === 1 ? ranges[ 0 ] : null;
+	}
+
+	let start = Math.min( value.start, value.end );
+	let end = Math.max( value.start, value.end );
+
+	if ( start === end ) {
+		if ( ! hasCoreCode( start ) ) {
+			if ( start > 0 && hasCoreCode( start - 1 ) ) {
+				start -= 1;
+			} else {
+				const match = ranges.find(
+					( range ) => start >= range.start && start < range.end
+				);
+				return match ?? ( ranges.length === 1 ? ranges[ 0 ] : null );
+			}
+		}
+
+		while ( start > 0 && hasCoreCode( start - 1 ) ) {
+			start -= 1;
+		}
+		while ( end < textLength && hasCoreCode( end ) ) {
+			end += 1;
+		}
+	} else {
+		for ( let index = start; index < end; index += 1 ) {
+			if ( ! hasCoreCode( index ) ) {
+				return null;
+			}
+		}
+	}
+
+	if ( start >= end ) {
+		return null;
+	}
+
+	return { start, end };
+};
+
+/**
+ * Plain rich-text record for wp.richText.* (avoids RichTextData spread losing text).
+ *
+ * @param {import('@wordpress/rich-text').RichTextValue} value Rich text value.
+ * @return {import('@wordpress/rich-text').RichTextValue}
+ */
+window.wzcbhToRichTextRecord = function ( value ) {
+	return {
+		text: value.text,
+		formats: value.formats,
+		replacements: value.replacements ?? [],
+		start: value.start,
+		end: value.end,
+		activeFormats: value.activeFormats,
+	};
 };

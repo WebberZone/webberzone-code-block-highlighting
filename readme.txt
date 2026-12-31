@@ -184,7 +184,8 @@ Please report security bugs found in the source code of the WebberZone Code Bloc
 
 * Shareable line-number links on code blocks with line numbers on. Each numbered block on a page gets its own id so several blocks can be linked independently. Click a line number to copy a URL and show a Copied! confirmation; opening the link scrolls to the line, highlights the gutter and code, and expands a collapsed max-height block first. Shift-click a second line for a range link. Works in client-side and server-side highlighting.
 * Line numbers are keyboard-focusable links with names such as "Line 12" for screen readers.
-* Optional syntax highlighting for inline code in rich text, with a language control in the format toolbar. Turn it on under Settings > Code Block Highlighting; styling uses the active color scheme in client-side and server-side modes.
+* Optional inline code syntax highlighting in rich text, with an Inline Code Highlighting setting on the settings page. Uses the active color scheme in client-side and server-side modes.
+* Inline code language in the block toolbar (under More): set a language after core Inline code is applied, clear it with No language, and see the active language on the control while that snippet is selected.
 
 **Changed**
 
@@ -266,4 +267,4 @@ For the changelog of earlier versions, please refer to the [releases page on Git
 == Upgrade Notice ==
 
 = 1.5.0 =
-Adds shareable line-number links and optional inline code highlighting in rich text. Enable inline highlighting under Settings if you want it. No action needed otherwise.
+Adds shareable line-number links and optional inline code highlighting with a per-snippet language control. Turn on Inline Code Highlighting under Settings only if you want it.
