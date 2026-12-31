@@ -192,6 +192,7 @@ Please report security bugs found in the source code of the WebberZone Code Bloc
 **Fixed**
 
 * The first-run setup prompt now appears after activation without resetting existing settings.
+* One Dark theme colours that failed WCAG AA contrast on the code block background, including comments, tags, toolbar labels, and template-string punctuation.
 
 = 1.4.3 =
 

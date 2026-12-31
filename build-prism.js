@@ -99,6 +99,40 @@ const themes = [
 	},
 ];
 
+/**
+ * Vendor theme overrides (applied after copy, before scoping).
+ * One Dark: lift muted token and toolbar colours to WCAG AA (4.5:1) on the
+ * syntax background — see https://github.com/WebberZone/webberzone-code-block-highlighting/issues/25
+ */
+const themePatches = {
+	'includes/assets/prism-onedark.css': [
+		[ 'hsl(220, 10%, 40%)', 'hsl(220, 10%, 59%)' ],
+		[ 'hsl(355, 65%, 65%)', 'hsl(355, 65%, 66%)' ],
+		[ 'hsl(220, 9%, 55%)', 'hsl(220, 9%, 68%)' ],
+		[ 'hsl(5, 48%, 51%)', 'hsl(5, 48%, 64%)' ],
+		[ 'hsl(220, 14%, 45%)', 'hsl(0, 0%, 60%)' ],
+	],
+};
+
+/**
+ * Apply string replacements from themePatches for a destination file.
+ *
+ * @param {string} destPath Path under the plugin root, e.g. includes/assets/prism-onedark.css.
+ * @param {string} css      Theme CSS body.
+ * @return {string} Patched CSS.
+ */
+function applyThemePatches( destPath, css ) {
+	const patches = themePatches[ destPath ];
+	if ( ! patches ) {
+		return css;
+	}
+	let out = css;
+	for ( const [ from, to ] of patches ) {
+		out = out.split( from ).join( to );
+	}
+	return out;
+}
+
 const BASE_SELECTOR = /^(?:code|pre)\[class\*=["']?language-["']?\]$/;
 
 /**
@@ -184,7 +218,8 @@ themes.forEach( ( { src, dest } ) => {
 	}
 
 	fs.mkdirSync( path.dirname( destPath ), { recursive: true } );
-	fs.copyFileSync( srcPath, destPath );
+	const patchedCss = applyThemePatches( dest, fs.readFileSync( srcPath, 'utf8' ) );
+	fs.writeFileSync( destPath, patchedCss );
 	console.log( `✔ ${ src } → ${ dest }` );
 
 	const slug = path.basename( dest, '.css' );
@@ -193,7 +228,7 @@ themes.forEach( ( { src, dest } ) => {
 	fs.mkdirSync( path.dirname( scopedPath ), { recursive: true } );
 	fs.writeFileSync(
 		scopedPath,
-		scopeTheme( fs.readFileSync( srcPath, 'utf8' ), `.wzcbh-theme-${ slug }` )
+		scopeTheme( patchedCss, `.wzcbh-theme-${ slug }` )
 	);
 	console.log( `✔ ${ src } → includes/assets/scoped/${ slug }.css` );
 } );
