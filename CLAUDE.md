@@ -152,6 +152,8 @@ Always `require` the generated `.asset.php` manifest before enqueueing block scr
 
 **Attribute clamps** — `render_code_block()` clamps `lineNumbersStart` to 1–1000000 (the REST arg carries the same `maximum`) and `maxHeight` to 0–100000; unbounded values overflowed the line-number arithmetic. The clamps are inline ternaries, kept cheap on purpose because they run on the common path. Keep both bounds in sync if either changes.
 
+**Line-number anchors** — only blocks with line numbers on get a render-time `id`/`data-wzcbh-block` of `wzcbh-N`, numbered in render order for the request. Saved markup stays core's. `wzcbh-line-anchors.js` is shared by both modes: it turns gutter rows into `#wzcbh-N-L12` links, supports `L5-L10` ranges, copies the URL, highlights the target, and expands a collapsed block. Hash line numbers are the displayed numbers, so they follow `data-start`. Blocks without line numbers get no id and the script ignores them.
+
 **`hljs-server-mode.css`** — only handles `.wzcbh-highlighted-line` line highlighting; font-size, line-numbers gutter, and word-wrap are all in `frontend.css` (webpack build), loaded in both modes.
 
 **Both modes use the same Prism theme CSS** — `Settings::get_color_scheme_css()` always returns the Prism CSS URL. There is no per-mode branch or hljs-specific theme mapping table.
@@ -160,8 +162,8 @@ Always `require` the generated `.asset.php` manifest before enqueueing block scr
 
 Assets load only on pages containing at least one `core/code` block. `Styles_Handler::enqueue_assets()` checks the main query's posts up front, following `core/block` refs into synced patterns (guarded against reference loops), so the CSS lands in `<head>`; `enqueue_on_render()` on `render_block_core/code` is the fallback for code outside the main query (widgets, templates, template parts) — block themes render templates before `wp_head`, classic themes get the CSS in the footer. Both share the idempotent `enqueue_mode_assets()`. Use `wzcbh_force_load_assets` to override.
 
-- **Client mode**: `frontend.css` + Prism theme CSS + `wzcbh-prism-js` script bundle (includes all grammars and plugins)
-- **Server mode**: `frontend.css` + Prism theme CSS + `hljs-server-mode.css` + `hljs-clipboard.js` (copy-to-clipboard + expand/collapse); `wzcbh-prism-js` is added in the footer only when a block uses the Prism fallback
+- **Client mode**: `frontend.css` + Prism theme CSS + `wzcbh-prism-js` script bundle (includes all grammars and plugins) + `wzcbh-line-anchors.js`
+- **Server mode**: `frontend.css` + Prism theme CSS + `hljs-server-mode.css` + `hljs-clipboard.js` (copy-to-clipboard + expand/collapse) + `wzcbh-line-anchors.js`; `wzcbh-prism-js` is added in the footer only when a block uses the Prism fallback
 
 ## Filters and routes
 

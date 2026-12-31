@@ -162,3 +162,99 @@ div.code-toolbar > .toolbar > .toolbar-item > span:focus {
 	outline: 2px solid var(--wzcbh-toolbar-outline);
 	outline-offset: 1px;
 }
+
+/**
+ * Line-number anchor links. Prism's gutter sets pointer-events: none, so the
+ * enhanced rows opt back in. Anchors overlay each row and do not change the
+ * gutter width, which keeps the layout stable when the script runs.
+ */
+.line-numbers .line-numbers-rows.wzcbh-line-anchors {
+	pointer-events: auto;
+	user-select: none;
+}
+
+.line-numbers .line-numbers-rows.wzcbh-line-anchors > span {
+	position: relative;
+}
+
+.wzcbh-line-anchor {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	cursor: pointer;
+	text-decoration: none;
+	scroll-margin-top: 3.5em;
+	scroll-margin-bottom: 1em;
+}
+
+.admin-bar .wzcbh-line-anchor {
+	scroll-margin-top: calc(var(--wp-admin--admin-bar--height, 32px) + 1em);
+}
+
+.wzcbh-line-anchor:hover {
+	outline: none;
+}
+
+.wzcbh-line-anchor:focus-visible {
+	outline: 2px solid hsla(24, 90%, 42%, 1);
+	outline-offset: -2px;
+	box-shadow: inset 0 0 0 1px #fff, 0 0 0 2px hsla(24, 90%, 42%, 1);
+}
+
+.wzcbh-line-anchor:focus:not(:focus-visible) {
+	outline: none;
+}
+
+.wzcbh-line-anchor:hover::after,
+.wzcbh-line-anchor:focus-visible::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: hsla(0, 0%, 50%, 0.2);
+}
+
+.wzcbh-line-copy-feedback {
+	position: fixed;
+	z-index: 100000;
+	padding: var(--wzcbh-toolbar-padding);
+	border-radius: var(--wzcbh-toolbar-radius);
+	background: var(--wzcbh-toolbar-bg);
+	color: var(--wzcbh-toolbar-color);
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+	font-size: 0.8em;
+	line-height: 1.4;
+	pointer-events: none;
+	opacity: 0;
+}
+
+.wzcbh-line-copy-feedback.is-visible {
+	opacity: 1;
+}
+
+.wzcbh-line-anchor__label {
+	border: 0;
+	clip: rect(1px, 1px, 1px, 1px);
+	clip-path: inset(50%);
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	padding: 0;
+	position: absolute;
+	white-space: nowrap;
+	width: 1px;
+}
+
+/**
+ * Hash-target highlight. The overlay spans the gutter and the code so a
+ * linked line reads the same in client and server mode.
+ */
+.wzcbh-hash-highlight-overlay {
+	position: absolute;
+	left: 0;
+	right: 0;
+	pointer-events: none;
+	z-index: 0;
+	background: hsla(24, 85%, 55%, 0.22);
+	background: linear-gradient(to right, hsla(24, 85%, 55%, 0.28) 70%, hsla(24, 85%, 55%, 0.04));
+	box-shadow: inset 3px 0 0 hsla(24, 90%, 52%, 0.9);
+}

@@ -97,6 +97,7 @@ class Settings {
 	public function __construct() {
 		Hook_Registry::add_action( 'admin_menu', array( $this, 'initialise_settings' ) );
 		Hook_Registry::add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_language_data' ), 20 );
+		Hook_Registry::add_action( self::$prefix . '_settings_form_buttons', array( $this, 'add_wizard_button' ) );
 	}
 
 	/**
@@ -203,6 +204,19 @@ class Settings {
 	}
 
 	/**
+	 * Display a permanent link to start or rerun the setup wizard.
+	 *
+	 * @since 1.5.0
+	 */
+	public function add_wizard_button(): void {
+		printf(
+			'<a href="%s" class="button button-secondary">%s</a>',
+			esc_url( admin_url( 'admin.php?page=wzcbh_wizard&step=1' ) ),
+			esc_html__( 'Start Settings Wizard', 'webberzone-code-block-highlighting' )
+		);
+	}
+
+	/**
 	 * Get settings sections (tabs).
 	 *
 	 * @since 1.1.0
@@ -229,19 +243,20 @@ class Settings {
 	 */
 	public static function get_defaults(): array {
 		return array(
-			'highlighting-mode'    => 'client',
-			'color-scheme'         => 'prism-onedark',
-			'dark-color-scheme'    => '',
-			'dark-mode-method'     => 'media',
-			'dark-mode-selector'   => '[data-theme="dark"]',
-			'copy-to-clipboard'    => 1,
-			'download-button'      => 1,
-			'show-language-label'  => 1,
-			'show-file-name'       => 1,
-			'file-name-style'      => 'tab',
-			'auto-detect-language' => 0,
-			'default-lang'         => '',
-			'font-size'            => 0,
+			'highlighting-mode'        => 'client',
+			'color-scheme'             => 'prism-onedark',
+			'dark-color-scheme'        => '',
+			'dark-mode-method'         => 'media',
+			'dark-mode-selector'       => '[data-theme="dark"]',
+			'copy-to-clipboard'        => 1,
+			'download-button'          => 1,
+			'show-language-label'      => 1,
+			'show-file-name'           => 1,
+			'file-name-style'          => 'tab',
+			'auto-detect-language'     => 0,
+			'inline-code-highlighting' => 0,
+			'default-lang'             => '',
+			'font-size'                => 0,
 		);
 	}
 
@@ -274,6 +289,13 @@ class Settings {
 					'desc'    => __( 'Server-side mode only. Detect the language of code blocks that have none set, and highlight them. Blocks set to Plain Text are left as they are, and blocks that do not clearly match a language stay plain.', 'webberzone-code-block-highlighting' ),
 					'type'    => 'checkbox',
 					'default' => $defaults['auto-detect-language'],
+				),
+				array(
+					'id'      => 'inline-code-highlighting',
+					'name'    => __( 'Inline Code Highlighting', 'webberzone-code-block-highlighting' ),
+					'desc'    => __( 'Syntax highlighting for inline code in paragraphs and other rich-text blocks. Use the format toolbar language control after applying the inline code format. Styling follows the active color scheme.', 'webberzone-code-block-highlighting' ),
+					'type'    => 'checkbox',
+					'default' => $defaults['inline-code-highlighting'],
 				),
 				array(
 					'id'      => 'color-scheme',
@@ -352,8 +374,9 @@ class Settings {
 					'id'               => 'default-lang',
 					'name'             => __( 'Default Language', 'webberzone-code-block-highlighting' ),
 					'desc'             => __( 'Automatically set this language when a code block is inserted. Leave blank to disable.', 'webberzone-code-block-highlighting' ),
-					'type'             => 'csv',
+					'type'             => 'select',
 					'default'          => $defaults['default-lang'],
+					'options'          => array( '' => __( 'None (choose a language per block)', 'webberzone-code-block-highlighting' ) ) + \WebberZone\Code_Block_Highlighting\Frontend\Blocks::get_languages(),
 					'field_class'      => 'ts_autocomplete',
 					'field_attributes' => self::get_language_field_attributes(),
 				),
@@ -412,6 +435,7 @@ class Settings {
 			'data-ts-config'   => wp_json_encode(
 				array(
 					'maxItems' => 1,
+					'load'     => null,
 					'plugins'  => array( 'dropdown_input', 'clear_button' ),
 					'render'   => (object) array(),
 				)
@@ -420,14 +444,14 @@ class Settings {
 	}
 
 	/**
-	 * Inject Prism language list into WZTomSelectSettings for the settings page autocomplete.
+	 * Inject the local Prism language list for settings and wizard autocomplete.
 	 *
 	 * @since 1.1.0
 	 *
 	 * @param string $hook Current admin page hook.
 	 */
 	public function enqueue_language_data( string $hook ): void {
-		if ( ! isset( $this->settings_api ) || $hook !== $this->settings_api->settings_page ) {
+		if ( ( ! isset( $this->settings_api ) || $hook !== $this->settings_api->settings_page ) && false === strpos( $hook, 'wzcbh_wizard' ) ) {
 			return;
 		}
 
@@ -443,7 +467,7 @@ class Settings {
 
 		wp_add_inline_script(
 			'wz-' . self::$prefix . '-tom-select-init',
-			'window.WZTomSelectSettings = window.WZTomSelectSettings || {}; window.WZTomSelectSettings.prism_languages = ' . wp_json_encode( $options ) . ';',
+			'window.WZCBHTomSelectSettings = window.WZCBHTomSelectSettings || {}; window.WZCBHTomSelectSettings.prism_languages = ' . wp_json_encode( $options ) . ';',
 			'before'
 		);
 	}

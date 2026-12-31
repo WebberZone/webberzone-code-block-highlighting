@@ -29,7 +29,7 @@ Both modes use the same 21 Prism themes and produce visually identical output, s
 ### Why use this plugin?
 
 * **Safe by design** — Works as a filter on top of `core/code` and saves blocks with core's own markup. Existing posts are never invalidated. Deactivate the plugin and your blocks are still valid standard WordPress code blocks.
-* **Zero configuration** — Activate and start writing. No setup wizard, no shortcodes.
+* **Quick setup** — Activate and start writing, or use the optional setup wizard to choose the highlighting mode, color scheme and default language.
 * **No highlighting JavaScript in server mode** — Server-side mode pre-renders syntax colours on the server. No Prism.js or any other JavaScript is enqueued for highlighting, except on pages with a block too large for the server.
 * **Smart asset loading** — Theme CSS (and, in client mode, Prism JS) only load on pages that actually contain code blocks. Pages without code stay fast.
 * **Per-block controls** — Set language, theme, line numbers, word wrap, title, highlighted lines, and max height individually for each block.
@@ -178,70 +178,33 @@ Please report security bugs found in the source code of the WebberZone Code Bloc
 
 == Changelog ==
 
-= 1.4.3 =
+= 1.5.0 =
 
 **Added**
 
+* Shareable line-number links on code blocks with line numbers on. Each numbered block on a page gets its own id so several blocks can be linked independently. Click a line number to copy a URL and show a Copied! confirmation; opening the link scrolls to the line, highlights the gutter and code, and expands a collapsed max-height block first. Shift-click a second line for a range link. Works in client-side and server-side highlighting.
+* Line numbers are keyboard-focusable links with names such as "Line 12" for screen readers.
+* Optional inline code syntax highlighting in rich text, with an Inline Code Highlighting setting on the settings page. Uses the active color scheme in client-side and server-side modes.
+* Inline code language in the block toolbar (under More): set a language after core Inline code is applied, clear it with No language, and see the active language on the control while that snippet is selected.
 * Expiration dates and dismissal scopes for admin notices.
 
 **Changed**
 
+* The setup wizard uses the same highlighting mode, color scheme, and default language options as Settings, including the One Dark default and language autocomplete. Start the wizard from Settings at any time.
+* The Default Language setting now uses a searchable dropdown with autocomplete instead of a free-text field.
 * Admin notices can now appear on network admin screens.
-
 * Settings reset confirmations now use accessible dialogs.
+* Meta box field labels now link to their controls, and option groups expose an accessible name for screen readers.
 
-= 1.4.2 =
+**Deprecated**
 
-Release date: 28 November 2026
-
-**Fixed**
-
-* In the block editor, code blocks with no language selected did not use the active color scheme, because editor styling is scoped to `language-*` classes. The canvas preview now adds `language-none`, matching front-end output.
-
-= 1.4.1 =
-
-Release date: 26 November 2026
+* The `window.WZTomSelectSettings` JavaScript global was renamed to `window.WZCBHTomSelectSettings`. Update any custom scripts that read the language autocomplete data.
 
 **Fixed**
 
-* Code blocks with no language set did not receive the active colour scheme, because theme CSS is scoped to `language-*` classes. They now get `language-none`, same as Plain text blocks.
-* The per-request limits on server-side highlighting and language detection now also apply to feeds, the REST API, AJAX, admin and WP-CLI, not just front-end pages.
-* The downloaded file name now uses the block language's extension when the block's file name ends in a different one. For example, `x.jse` on a plain-text block downloads as `x.txt`.
-
-= 1.4.0 =
-
-Release date: 22 November 2026
-Release post: https://webberzone.com/announcements/code-block-highlighting-v1-4/
-
-**Added**
-
-* Dark mode color scheme. Pick a second theme for dark mode and it switches automatically, following the visitor's device setting or your site's dark mode switch. A block's own color scheme still wins. Use the new `wzcbh_dark_mode_selector` filter to set the selector from code.
-* Diff highlighting. A new Show as diff toggle colors lines starting with + and - as added and removed while keeping the block's language highlighting, in both client-side and server-side modes. Diff is also available as a language for whole patches, and diff snippets download as `.diff`.
-* Kujo language support in the language picker, with `.kujo` snippet downloads, in both client-side and server-side modes.
-* In server-side mode, code blocks too large to highlight on the server now fall back to Prism.js highlighting in the browser instead of plain text. Prism.js loads only on pages that need it. Turn this off with the new `wzcbh_server_prism_fallback` filter; blocks larger than `wzcbh_prism_fallback_max_bytes` (default 512KB) stay plain text.
-* Per-page limit on the code sent to the browser fallback, filterable with the new `wzcbh_prism_fallback_page_budget` (default 1MB; 0 turns it off). Blocks beyond it stay plain text.
-* Per-page limit on the amount of code highlighted on the server, so pages with many large code blocks no longer slow down. Blocks beyond the limit use the browser fallback. The limit and the fallback apply to front-end pages only; feeds, the REST API, AJAX, WP-CLI and admin screens keep the previous behavior. The limit is filterable with the new `wzcbh_server_highlight_request_budget` (default 256KB; 0 turns it off).
-* Per-page limit on server-side language detection, so pages with many untagged code blocks no longer slow down when uncached. Blocks beyond the limit show as plain text and are detected on a later visit. Front-end pages only; filterable with the new `wzcbh_auto_detect_request_limit` (default 25; 0 turns it off).
-
-**Changed**
-
-* Uninstalling the plugin now also removes cached language detection results and Convert Code Blocks results on every site.
-* Settings passed to the frontend scripts are now encoded with stricter JSON escaping.
-* On front-end pages, setting `wzcbh_server_highlight_max_bytes` to 0 now sends every server-side block with a language to the browser fallback instead of showing it as plain text. Also return `false` from `wzcbh_server_prism_fallback` to keep plain text.
-
-**Fixed**
-
-* A very large custom start line number caused a fatal error in server-side mode when line numbers were on. The start line is now limited to 1,000,000 and the max height to 100,000 pixels.
-* In server-side mode, HTML entities typed as code text, such as `&lt;`, showed as the character they stand for in blocks that were not highlighted.
-* The download button kept an executable extension such as `.exe` or `.bat` from the block's file name. Such an extension is now replaced with the language's extension, and other file names download as before. The list is filterable with the new `wzcbh_download_blocked_extensions`.
-* A malformed `lang` attribute on a code element could stop Prism.js highlighting every code block on the page.
-* Code containing the text `language-text` was changed in blocks set to Plain text.
-* Crafted code block markup saved by a user allowed to post unfiltered HTML could turn part of one attribute into a new one, such as an event handler, when the plugin added its own attributes. The code block's tags are now parsed per the HTML standard, and event handler attributes are removed from them.
-* In server-side mode, a closing code tag inside an HTML comment or other raw text in the saved markup ended the code block early, and the rest of that markup was output unescaped.
-* Converting code blocks from the Convert Code Blocks screen or with WP-CLI could turn malformed attribute markup into a different attribute. Such markup is now left as it is.
-* Draft, private and password-protected synced patterns made the plugin's styles and scripts load on pages that did not need them.
-* Backslashes were stripped from settings values when they were saved from the settings page or setup wizard.
-* A single-value setting that received an array, for example from a modified form submission, could trigger a PHP warning on save.
+* The first-run setup prompt now appears after activation without resetting existing settings.
+* One Dark theme colours that failed WCAG AA contrast on the code block background, including comments, tags, toolbar labels, and template-string punctuation.
+* Pressing Enter in the setup wizard went to the previous step instead of advancing.
 
 = Earlier versions =
 
@@ -249,5 +212,5 @@ For the changelog of earlier versions, please refer to the [releases page on Git
 
 == Upgrade Notice ==
 
-= 1.4.2 =
-Fixes color scheme styling for code blocks with no language in the block editor. Recommended if you edit posts with untagged code blocks.
+= 1.5.0 =
+Adds shareable line-number links on code blocks and refreshes the setup wizard. Custom code that used window.WZTomSelectSettings should use window.WZCBHTomSelectSettings instead. No action needed on existing sites.

@@ -67,45 +67,23 @@ class Settings_Wizard extends Settings_Wizard_API {
 	 * @return array Wizard steps.
 	 */
 	public function get_wizard_steps() {
-		$color_schemes = Settings::$color_schemes;
+		$registered = array_column( Settings::get_registered_settings()['general'], null, 'id' );
 
 		$steps = array(
-			'welcome'      => array(
-				'title'       => __( 'Welcome to Code Block Highlighting', 'webberzone-code-block-highlighting' ),
-				'description' => __( 'Thank you for installing Code Block Highlighting! This wizard will help you configure the essential settings to get your code blocks looking great.', 'webberzone-code-block-highlighting' ),
-				'settings'    => array(),
+			'highlighting_mode' => array(
+				'title'       => __( 'Choose Highlighting Mode', 'webberzone-code-block-highlighting' ),
+				'description' => __( 'Choose whether syntax highlighting happens in the visitor’s browser or on your server. This applies to existing code blocks as well as new ones.', 'webberzone-code-block-highlighting' ),
+				'settings'    => array( 'highlighting-mode' => $registered['highlighting-mode'] ),
 			),
-			'color_scheme' => array(
-				'title'       => __( 'Color Scheme', 'webberzone-code-block-highlighting' ),
-				'description' => __( 'Choose the syntax highlighting color scheme applied to all code blocks on your site.', 'webberzone-code-block-highlighting' ),
-				'settings'    => array(
-					'color-scheme' => array(
-						'id'      => 'color-scheme',
-						'name'    => __( 'Color Scheme', 'webberzone-code-block-highlighting' ),
-						'desc'    => __( 'Select the Prism.js theme for syntax highlighting.', 'webberzone-code-block-highlighting' ),
-						'type'    => 'select',
-						'default' => 'prism-a11y-dark',
-						'options' => $color_schemes,
-					),
-				),
+			'color_scheme'      => array(
+				'title'       => __( 'Choose a Color Scheme', 'webberzone-code-block-highlighting' ),
+				'description' => __( 'Choose the default syntax highlighting theme used in both rendering modes. An individual code block can override the site’s color scheme.', 'webberzone-code-block-highlighting' ),
+				'settings'    => array( 'color-scheme' => $registered['color-scheme'] ),
 			),
-			'default_lang' => array(
-				'title'       => __( 'Default Language', 'webberzone-code-block-highlighting' ),
-				'description' => __( 'Optionally set a default programming language to apply automatically when a new code block is inserted.', 'webberzone-code-block-highlighting' ),
-				'settings'    => array(
-					'default-lang' => array(
-						'id'          => 'default-lang',
-						'name'        => __( 'Default Language', 'webberzone-code-block-highlighting' ),
-						'desc'        => sprintf(
-							/* translators: %s: link to Prism supported languages list */
-							__( 'Use a language alias from the %s. Leave blank to disable.', 'webberzone-code-block-highlighting' ),
-							'<a href="https://prismjs.com/#supported-languages" target="_blank" rel="noopener noreferrer">' . __( 'supported languages list', 'webberzone-code-block-highlighting' ) . '</a>'
-						),
-						'type'        => 'text',
-						'default'     => '',
-						'placeholder' => 'javascript',
-					),
-				),
+			'default_lang'      => array(
+				'title'       => __( 'Choose an Optional Default Language', 'webberzone-code-block-highlighting' ),
+				'description' => __( 'Choose the language to assign to newly inserted code blocks, or leave it blank to select a language in each block. This does not change the languages of existing blocks.', 'webberzone-code-block-highlighting' ),
+				'settings'    => array( 'default-lang' => $registered['default-lang'] ),
 			),
 		);
 
@@ -115,6 +93,22 @@ class Settings_Wizard extends Settings_Wizard_API {
 		 * @param array $steps Wizard steps.
 		 */
 		return apply_filters( 'wzcbh_wizard_steps', $steps ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
+	}
+
+	/**
+	 * Guard single-choice settings against non-scalar form submissions.
+	 *
+	 * @since 1.5.0
+	 * @param mixed $value Submitted value.
+	 * @param array $setting_config Registered field configuration.
+	 * @return mixed Sanitized value.
+	 */
+	protected function sanitize_setting_value( $value, $setting_config ) {
+		if ( in_array( $setting_config['type'] ?? '', array( 'select', 'radio' ), true ) && ! is_scalar( $value ) ) {
+			$value = '';
+		}
+
+		return parent::sanitize_setting_value( $value, $setting_config );
 	}
 
 	/**
@@ -159,7 +153,7 @@ class Settings_Wizard extends Settings_Wizard_API {
 				'message'     => sprintf(
 					'<p>%s</p><p><a href="%s" class="button button-primary">%s</a></p>',
 					esc_html__( 'Welcome to Code Block Highlighting! Would you like to run the setup wizard to configure the plugin?', 'webberzone-code-block-highlighting' ),
-					esc_url( admin_url( 'admin.php?page=wzcbh_wizard' ) ),
+					esc_url( admin_url( 'admin.php?page=wzcbh_wizard&step=1' ) ),
 					esc_html__( 'Run Setup Wizard', 'webberzone-code-block-highlighting' )
 				),
 				'type'        => 'info',
@@ -169,9 +163,8 @@ class Settings_Wizard extends Settings_Wizard_API {
 					function () {
 						$page = sanitize_key( (string) filter_input( INPUT_GET, 'page', FILTER_SANITIZE_FULL_SPECIAL_CHARS ) );
 
-						return ! $this->is_wizard_completed() &&
+						return $this->should_show_wizard() &&
 							! get_option( 'wzcbh_wizard_notice_dismissed', false ) &&
-							( get_transient( 'wzcbh_show_wizard_activation_redirect' ) || get_option( 'wzcbh_show_wizard', false ) ) &&
 							'wzcbh_wizard' !== $page;
 					},
 				),
