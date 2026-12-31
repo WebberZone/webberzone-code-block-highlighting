@@ -24,6 +24,7 @@ if (typeof cbhInlineHighlighting !== 'undefined' && cbhInlineHighlighting) {
 	registerFormatType(FORMAT_NAME, {
 		title: __('Inline code language', 'webberzone-code-block-highlighting'),
 		tagName: 'code',
+		className: null,
 		attributes: {
 			'data-wzcbh-lang': 'data-wzcbh-lang',
 		},

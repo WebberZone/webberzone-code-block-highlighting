@@ -241,19 +241,24 @@ Prism.plugins.toolbar.registerButton('wzcbh-download', function (env) {
 // This hook normalises those before Prism processes any element so that blocks
 // saved by the old plugin are highlighted correctly without any PHP migration.
 Prism.hooks.add('before-highlightall', function () {
-	document.querySelectorAll('code[data-wzcbh-lang]').forEach(function (code) {
-		if (code.closest('pre')) {
-			return;
-		}
+	const inlineHighlighting =
+		typeof cbhSettings !== 'undefined' && !!cbhSettings.inlineHighlighting;
 
-		const lang = (code.getAttribute('data-wzcbh-lang') || '')
-			.trim()
-			.split(/\s+/)[0]
-			.replace(/[^\w-]/g, '');
-		if (lang && !code.className.includes('language-')) {
-			code.classList.add('language-' + lang);
-		}
-	});
+	if (inlineHighlighting) {
+		document.querySelectorAll('code[data-wzcbh-lang]').forEach(function (code) {
+			if (code.closest('pre')) {
+				return;
+			}
+
+			const lang = (code.getAttribute('data-wzcbh-lang') || '')
+				.trim()
+				.split(/\s+/)[0]
+				.replace(/[^\w-]/g, '');
+			if (lang && !code.className.includes('language-')) {
+				code.classList.add('language-' + lang);
+			}
+		});
+	}
 
 	document.querySelectorAll('pre > code').forEach(function (code) {
 		const pre = code.parentElement;

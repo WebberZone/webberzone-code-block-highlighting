@@ -317,10 +317,11 @@ class Styles_Handler {
 		);
 
 		$settings = array(
-			'copyToClipboard'   => (bool) wzcbh_get_option( 'copy-to-clipboard', true ),
-			'showLanguageLabel' => (bool) wzcbh_get_option( 'show-language-label', true ),
-			'showFileName'      => (bool) wzcbh_get_option( 'show-file-name', true ),
-			'fileNameStyle'     => (string) wzcbh_get_option( 'file-name-style', 'tab' ),
+			'copyToClipboard'    => (bool) wzcbh_get_option( 'copy-to-clipboard', true ),
+			'showLanguageLabel'  => (bool) wzcbh_get_option( 'show-language-label', true ),
+			'showFileName'       => (bool) wzcbh_get_option( 'show-file-name', true ),
+			'fileNameStyle'      => (string) wzcbh_get_option( 'file-name-style', 'tab' ),
+			'inlineHighlighting' => Inline_Code::is_enabled(),
 		);
 
 		if ( $fallback ) {
