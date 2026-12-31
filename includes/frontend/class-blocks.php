@@ -187,13 +187,9 @@ class Blocks {
 
 		$asset = include $asset_file;
 
-		wp_enqueue_script(
-			'wzcbh-editor',
-			WZCBH_PLUGIN_URL . 'includes/blocks/build/index.js',
-			$asset['dependencies'],
-			$asset['version'],
-			true
-		);
+		$inline_detect_path = WZCBH_PLUGIN_DIR . 'includes/blocks/build/inline-format-detect.js';
+		$inline_script_path = WZCBH_PLUGIN_DIR . 'includes/blocks/build/inline-format.js';
+		$has_inline_bundle  = file_exists( $inline_script_path );
 
 		$languages    = self::get_languages();
 		$default_lang = wzcbh_get_option( 'default-lang', '' );
@@ -208,21 +204,83 @@ class Blocks {
 			'colorScheme'      => Settings::sanitize_block_color_scheme( (string) wzcbh_get_option( 'default-color-scheme', '' ) ),
 		);
 
-		$flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
-		wp_add_inline_script(
-			'wzcbh-editor',
-			implode(
-				"\n",
-				array(
-					'const cbhLanguages = ' . wp_json_encode( $languages, $flags ) . ';',
-					'const cbhDefaultLang = ' . wp_json_encode( $default_lang, $flags ) . ';',
-					'const cbhDefaultSettings = ' . wp_json_encode( $default_settings, $flags ) . ';',
-					'const cbhColorSchemes = ' . wp_json_encode( Settings::$color_schemes, $flags ) . ';',
-					'const cbhInlineHighlighting = ' . wp_json_encode( Inline_Code::is_enabled(), $flags ) . ';',
-				)
-			),
-			'before'
+		$flags         = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+		$editor_config = implode(
+			"\n",
+			array(
+				'const cbhLanguages = ' . wp_json_encode( $languages, $flags ) . ';',
+				'const cbhDefaultLang = ' . wp_json_encode( $default_lang, $flags ) . ';',
+				'const cbhDefaultSettings = ' . wp_json_encode( $default_settings, $flags ) . ';',
+				'const cbhColorSchemes = ' . wp_json_encode( Settings::$color_schemes, $flags ) . ';',
+				'const cbhInlineHighlighting = ' . wp_json_encode( Inline_Code::is_enabled(), $flags ) . ';',
+			)
 		);
+
+		$editor_deps = $asset['dependencies'];
+
+		if ( $has_inline_bundle ) {
+			$inline_deps    = array( 'wp-rich-text' );
+			$inline_version = $asset['version'];
+
+			if ( file_exists( $inline_detect_path ) ) {
+				$detect_asset_file = WZCBH_PLUGIN_DIR . 'includes/blocks/build/inline-format-detect.asset.php';
+				$detect_deps       = array( 'wp-rich-text' );
+				$detect_version    = $inline_version;
+
+				if ( file_exists( $detect_asset_file ) ) {
+					$detect_asset   = include $detect_asset_file;
+					$detect_deps    = $detect_asset['dependencies'];
+					$detect_version = $detect_asset['version'];
+				}
+
+				wp_enqueue_script(
+					'wzcbh-inline-format-detect',
+					WZCBH_PLUGIN_URL . 'includes/blocks/build/inline-format-detect.js',
+					$detect_deps,
+					$detect_version,
+					true
+				);
+				wp_add_inline_script( 'wzcbh-inline-format-detect', $editor_config, 'before' );
+				$inline_deps[] = 'wzcbh-inline-format-detect';
+			} else {
+				wp_register_script( 'wzcbh-inline-format-detect', false, array( 'wp-rich-text' ), $inline_version, true );
+				wp_enqueue_script( 'wzcbh-inline-format-detect' );
+				wp_add_inline_script( 'wzcbh-inline-format-detect', $editor_config, 'before' );
+			}
+
+			$inline_asset_file = WZCBH_PLUGIN_DIR . 'includes/blocks/build/inline-format.asset.php';
+			if ( file_exists( $inline_asset_file ) ) {
+				$inline_asset   = include $inline_asset_file;
+				$inline_deps    = array_merge( $inline_deps, $inline_asset['dependencies'] );
+				$inline_version = $inline_asset['version'];
+			}
+
+			wp_enqueue_script(
+				'wzcbh-inline-format',
+				WZCBH_PLUGIN_URL . 'includes/blocks/build/inline-format.js',
+				array_values( array_unique( $inline_deps ) ),
+				$inline_version,
+				true
+			);
+
+			if ( ! file_exists( $inline_detect_path ) ) {
+				wp_add_inline_script( 'wzcbh-inline-format', $editor_config, 'before' );
+			}
+
+			$editor_deps[] = 'wzcbh-inline-format';
+		}
+
+		wp_enqueue_script(
+			'wzcbh-editor',
+			WZCBH_PLUGIN_URL . 'includes/blocks/build/index.js',
+			$editor_deps,
+			$asset['version'],
+			true
+		);
+
+		if ( ! $has_inline_bundle ) {
+			wp_add_inline_script( 'wzcbh-editor', $editor_config, 'before' );
+		}
 	}
 
 	/**

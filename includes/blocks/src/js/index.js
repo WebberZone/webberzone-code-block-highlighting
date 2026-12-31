@@ -5,7 +5,6 @@
  */
 
 import '../css/editor.css';
-import './inline-format';
 import { addFilter } from '@wordpress/hooks';
 import {
 	InspectorControls,
