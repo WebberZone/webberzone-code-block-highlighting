@@ -209,6 +209,7 @@ Release post: https://webberzone.com/announcements/code-block-highlighting-v1-5/
 * The first-run setup prompt now appears after activation without resetting existing settings.
 * One Dark theme colors that failed WCAG AA contrast on the code block background, including comments, tags, toolbar labels, and template-string punctuation.
 * Pressing Enter in the setup wizard went to the previous step instead of advancing.
+* Line-number gutters could be clipped in server-side highlighting with some themes.
 
 = Earlier versions =
 

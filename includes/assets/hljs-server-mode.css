@@ -1,8 +1,14 @@
 /*
  * Server-mode structural overrides.
  * frontend.css covers font-size, line-numbers, word-wrap, toolbar, and CSS variables.
- * This file only handles server-side line-highlighting (class applied by PHP).
+ * This file handles server-side line-highlighting and gutter spacing.
  */
+
+/* Keep the line-number gutter inside the code block when a theme resets
+ * pre padding. Reserve the same space as Prism after theme styles load. */
+pre.wp-block-code[class*="language-"].line-numbers {
+	padding-left: 3.8em;
+}
 
 /* ── Line highlighting ──────────────────────────────────────────────────── */
 /* Mirrors the client-mode `.line-highlight` styling in frontend.css: a
