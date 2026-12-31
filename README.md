@@ -38,7 +38,7 @@ Both modes use the same 21 Prism themes and produce visually identical output, s
 * __Safe by design__ — Works as a filter on top of `core/code` and saves blocks with core's own markup. Existing posts are never invalidated. Deactivate the plugin and your blocks are still valid standard WordPress code blocks.
 * __Zero configuration__ — Activate and start writing. No setup wizard, no shortcodes.
 * __No highlighting JavaScript in server mode__ — Server-side mode pre-renders syntax colours on the server. No Prism.js or any other JavaScript is enqueued for highlighting, except on pages with a block too large for the server.
-* __Smart asset loading__ — Theme CSS (and, in client mode, Prism JS) only load on pages that actually contain code blocks. Pages without code stay fast.
+* __Smart asset loading__ — Theme CSS (and, in client mode, Prism JS) only load on pages containing code blocks or inline code marked for highlighting when that option is enabled.
 * __Per-block controls__ — Set language, theme, line numbers, word wrap, title, highlighted lines, and max height individually for each block.
 * __Developer-friendly__ — Filters to add languages, override themes, and force asset loading.
 
@@ -53,7 +53,7 @@ A11y Dark, Coldark Cold (Light), Coldark Dark, Dracula, Duotone Dark, Duotone Li
 ### Per-block features
 
 * __Language selector__ — Choose the programming language from the sidebar; applies the correct Prism grammar automatically.
-* __Line numbers__ — Toggle line numbers per block, with a configurable start line.
+* __Line numbers__ — Toggle line numbers per block, with a configurable start line. Click a line number to copy a direct link, or Shift-click a second number to share a range.
 * __File title / label__ — Add an optional filename or label displayed in the code block toolbar.
 * __Highlight lines__ — Specify lines or ranges (e.g. `1,3-5`) to visually highlight using the Prism line-highlight plugin.
 * __Max height with expand/collapse__ — Set a maximum height in pixels; an expand/collapse toolbar button appears automatically.
@@ -63,7 +63,8 @@ A11y Dark, Coldark Cold (Light), Coldark Dark, Dracula, Duotone Dark, Duotone Li
 
 * Highlighting mode — client-side (Prism.js) or server-side (highlight.php)
 * Default colour scheme (theme)
-* Default language
+* Default language (searchable dropdown)
+* Inline code highlighting (optional, off by default)
 * Default line numbers toggle and start value
 * Default word wrap
 * Copy-to-clipboard button

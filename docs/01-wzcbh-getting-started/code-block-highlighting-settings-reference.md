@@ -32,6 +32,16 @@ Server-side mode only. When enabled, code blocks with no language set are highli
 - The language label and the download file extension follow the detected language.
 - Blocks larger than 16KB are not detected. See [Client-Side vs Server-Side Highlighting](https://webberzone.com/support/knowledgebase/client-side-vs-server-side-highlighting/) for the developer filters.
 
+## Inline Code Highlighting
+
+Available from version 1.5. Enable this setting to highlight inline code in paragraphs, lists and other rich-text blocks. Setting key: `inline-code-highlighting`. Default: disabled.
+
+1. Apply the WordPress **Inline code** format to the text in the block editor.
+2. With the inline snippet selected, open **More** in the formatting toolbar and choose **Inline code language**.
+3. Select a language. The control shows the active language when the snippet is selected. Choose **No language** to remove syntax highlighting without removing the inline code format.
+
+The active color scheme applies in both highlighting modes. Existing inline code without a selected language remains unchanged, even when the setting is enabled.
+
 ## Color Scheme
 
 Selects the syntax highlighting theme applied to all code blocks. The same Prism theme is used in both client-side and server-side modes. Setting key: `color-scheme`. Default: **One Dark**.
@@ -80,7 +90,7 @@ Controls how the file name is displayed when **Show File Name** is enabled. Sett
 
 ## Default Language
 
-The language pre-selected when a new code block is inserted in the editor. Leave this field blank to insert new code blocks with no language pre-selected. Setting key: `default-lang`.
+The language pre-selected when a new code block is inserted in the editor. Leave this field blank to insert new code blocks with no language pre-selected. Setting key: `default-lang`. Search the dropdown to find a language.
 
 ## Font Size (px)
 

@@ -77,6 +77,7 @@ Each filter has its own page on [webberzone.dev](https://webberzone.dev/webberzo
 - [`wzcbh_dark_mode_selector`](https://webberzone.dev/webberzone-code-block-highlighting/hooks/wzcbh_dark_mode_selector/): change the CSS selector that marks your site as being in dark mode. A selector with unbalanced brackets or comment markers is ignored.
 - [`wzcbh_file_tab_html`](https://webberzone.dev/webberzone-code-block-highlighting/hooks/wzcbh_file_tab_html/): change the HTML of the file name tab shown above a block.
 - [`wzcbh_force_load_assets`](https://webberzone.dev/webberzone-code-block-highlighting/hooks/wzcbh_force_load_assets/): load the plugin's styles and scripts on pages without a code block.
+- `wzcbh_inline_code_highlighting`: override whether inline code syntax highlighting runs. Defaults to the `inline-code-highlighting` setting (disabled by default). Available from version 1.5.
 - [`wzcbh_wizard_steps`](https://webberzone.dev/webberzone-code-block-highlighting/hooks/wzcbh_wizard_steps/): change the steps of the setup wizard.
 
 ### Server-side highlighting limits

@@ -45,7 +45,7 @@ After activation, open **Run Setup Wizard** from the setup prompt. You can also 
 2. In **Choose a Color Scheme**, select the default theme. One Dark is the default, and individual blocks can override it.
 3. In **Choose an Optional Default Language**, search the language dropdown for the language you use most often. Leave it blank to choose a language individually when you insert code blocks. Existing block languages are not changed.
 
-Finish or skip the wizard. You can change these settings at any time; optional dark mode, language detection, file-name styling, font size, and other advanced settings are available on the settings page.
+Finish or skip the wizard. You can change these settings at any time. Optional inline code highlighting, dark mode, language detection, file-name styling and font size are available on the settings page.
 
 ## Using WebberZone Code Block Highlighting
 

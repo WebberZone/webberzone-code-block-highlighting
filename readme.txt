@@ -31,7 +31,7 @@ Both modes use the same 21 Prism themes and produce visually identical output, s
 * **Safe by design** — Works as a filter on top of `core/code` and saves blocks with core's own markup. Existing posts are never invalidated. Deactivate the plugin and your blocks are still valid standard WordPress code blocks.
 * **Quick setup** — Activate and start writing, or use the optional setup wizard to choose the highlighting mode, color scheme and default language.
 * **No highlighting JavaScript in server mode** — Server-side mode pre-renders syntax colours on the server. No Prism.js or any other JavaScript is enqueued for highlighting, except on pages with a block too large for the server.
-* **Smart asset loading** — Theme CSS (and, in client mode, Prism JS) only load on pages that actually contain code blocks. Pages without code stay fast.
+* **Smart asset loading** — Theme CSS (and, in client mode, Prism JS) only load on pages containing code blocks or inline code marked for highlighting when that option is enabled.
 * **Per-block controls** — Set language, theme, line numbers, word wrap, title, highlighted lines, and max height individually for each block.
 * **Developer-friendly** — Filters to add languages, override themes, and force asset loading.
 
@@ -46,7 +46,7 @@ A11y Dark, Coldark Cold (Light), Coldark Dark, Dracula, Duotone Dark, Duotone Li
 ### Per-block features
 
 * **Language selector** — Choose the programming language from the sidebar; applies the correct Prism grammar automatically.
-* **Line numbers** — Toggle line numbers per block, with a configurable start line.
+* **Line numbers** — Toggle line numbers per block, with a configurable start line. Click a line number to copy a direct link, or Shift-click a second number to share a range.
 * **File title / label** — Add an optional filename or label displayed in the code block toolbar.
 * **Highlight lines** — Specify lines or ranges (e.g. `1,3-5`) to visually highlight using Prism's line-highlight plugin.
 * **Max height with expand/collapse** — Set a maximum height in pixels; an expand/collapse toolbar button appears automatically.
@@ -56,7 +56,8 @@ A11y Dark, Coldark Cold (Light), Coldark Dark, Dracula, Duotone Dark, Duotone Li
 
 * Highlighting mode — client-side (Prism.js) or server-side (highlight.php)
 * Default colour scheme (theme)
-* Default language
+* Default language (searchable dropdown)
+* Inline code highlighting (optional, off by default)
 * Default line numbers toggle and start value
 * Default word wrap
 * Copy-to-clipboard button

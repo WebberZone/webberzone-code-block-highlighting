@@ -69,7 +69,7 @@ Both modes load the same 21 Prism themes and produce visually identical output. 
 
 ## Asset loading
 
-In both modes, assets are only enqueued on pages that contain at least one `core/code` block. Pages without code blocks are not affected. Use the [`wzcbh_force_load_assets`](https://webberzone.dev/webberzone-code-block-highlighting/hooks/wzcbh_force_load_assets/) filter to override this behavior if needed.
+In both modes, assets are enqueued when a page contains a `core/code` block or when **Inline Code Highlighting** is enabled and the page contains inline code with a selected language. Pages without either type of code are not affected. Use the [`wzcbh_force_load_assets`](https://webberzone.dev/webberzone-code-block-highlighting/hooks/wzcbh_force_load_assets/) filter to override this behavior if needed.
 
 - **Client mode**: `frontend.css` + Prism theme CSS + `wzcbh-prism-js` (Prism bundle with all grammars and plugins)
 - **Server mode**: `frontend.css` + Prism theme CSS + `hljs-server-mode.css` + `hljs-clipboard.js` (copy-to-clipboard and expand/collapse). The Prism bundle is added in the footer only on pages with a block that uses the browser fallback.
