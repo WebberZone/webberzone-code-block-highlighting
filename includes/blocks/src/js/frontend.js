@@ -395,6 +395,10 @@ Prism.hooks.add('complete', function (env) {
 	codeToolbar
 		.querySelectorAll('.line-numbers-rows, .line-numbers-rows > span')
 		.forEach(function (el) {
+			// Line-anchor links replace the decorative gutter; keep those exposed.
+			if (el.closest('pre[data-wzcbh-block]')) {
+				return;
+			}
 			el.setAttribute('aria-hidden', 'true');
 		});
 

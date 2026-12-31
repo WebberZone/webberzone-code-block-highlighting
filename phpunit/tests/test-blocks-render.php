@@ -687,4 +687,43 @@ class Test_Blocks_Render extends WP_UnitTestCase {
 		$this->assertSame( 400, rest_do_request( $request )->get_status() );
 		$this->assertSame( '', (string) wzcbh_get_option( 'default-color-scheme', '' ) );
 	}
+
+	/**
+	 * Line-numbered blocks get unique wzcbh-N ids; blocks without line numbers do not.
+	 *
+	 * @param string $mode Highlighting mode.
+	 *
+	 * @dataProvider data_modes
+	 */
+	public function test_line_numbered_blocks_get_unique_anchor_ids( $mode ) {
+		$this->set_option( 'highlighting-mode', $mode );
+
+		$plain = $this->render(
+			array(
+				'language' => 'php',
+				'code'     => 'plain();',
+			)
+		);
+		$first = $this->render(
+			array(
+				'language'    => 'php',
+				'lineNumbers' => true,
+				'code'        => "one\ntwo",
+			)
+		);
+		$second = $this->render(
+			array(
+				'language'    => 'php',
+				'lineNumbers' => true,
+				'code'        => "three\nfour",
+			)
+		);
+
+		$this->assertDoesNotMatchRegularExpression( '/\sid="wzcbh-\d+"/', $plain );
+		$this->assertStringNotContainsString( 'data-wzcbh-block=', $plain );
+		$this->assertMatchesRegularExpression( '/<pre[^>]*\sid="wzcbh-1"/', $first );
+		$this->assertStringContainsString( 'data-wzcbh-block="wzcbh-1"', $first );
+		$this->assertMatchesRegularExpression( '/<pre[^>]*\sid="wzcbh-2"/', $second );
+		$this->assertStringContainsString( 'data-wzcbh-block="wzcbh-2"', $second );
+	}
 }

@@ -25,6 +25,8 @@ The [`wzcbh_languages`](https://webberzone.dev/webberzone-code-block-highlightin
 
 Toggle to show or hide line numbers on this block. When enabled, a **Start Line** field appears. Set this to a whole number from 1 to 1,000,000 to begin numbering from that value: useful when showing a code excerpt that starts partway through a file.
 
+When line numbers are on, each number is a link to that line. Click a number to copy a shareable URL such as `https://example.com/post/#wzcbh-1-L12`. Shift-click a second number to link a range, such as `#wzcbh-1-L5-L10`. Opening that URL scrolls to the line, highlights it, and expands the block if a max height had collapsed it. Each line-numbered block on the page gets its own id (`wzcbh-1`, `wzcbh-2`, and so on), so several blocks can be linked independently. Blocks with line numbers off are unchanged.
+
 ## File Name or Title
 
 A text field for an optional filename or label (e.g. `config.yml`). When **Show File Name** is enabled in global settings, the value is displayed above the block.

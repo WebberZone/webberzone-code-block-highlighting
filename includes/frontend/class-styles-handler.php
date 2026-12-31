@@ -259,6 +259,7 @@ class Styles_Handler {
 		);
 
 		self::enqueue_prism_script( $asset );
+		self::enqueue_line_anchor_script();
 
 		self::add_root_css_vars();
 		self::enqueue_dark_color_scheme();
@@ -456,6 +457,43 @@ class Styles_Handler {
 					'collapse'    => __( 'Collapse', 'webberzone-code-block-highlighting' ),
 					/* translators: %s: file name of the downloaded snippet */
 					'downloaded'  => __( 'Downloaded code as %s.', 'webberzone-code-block-highlighting' ),
+				),
+				JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+			) . ';',
+			'before'
+		);
+
+		self::enqueue_line_anchor_script();
+	}
+
+	/**
+	 * Enqueue the shared line-anchor script used by both highlighting modes.
+	 *
+	 * @since 1.5.0
+	 */
+	private static function enqueue_line_anchor_script(): void {
+		if ( wp_script_is( 'wzcbh-line-anchors', 'enqueued' ) ) {
+			return;
+		}
+
+		$min = ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) ? '' : '.min';
+
+		wp_enqueue_script(
+			'wzcbh-line-anchors',
+			WZCBH_PLUGIN_URL . "includes/assets/wzcbh-line-anchors{$min}.js",
+			array(),
+			WZCBH_VERSION,
+			true
+		);
+
+		wp_add_inline_script(
+			'wzcbh-line-anchors',
+			'var wzcbhLineAnchorI18n = ' . wp_json_encode(
+				array(
+					/* translators: %d: line number */
+					'line'      => __( 'Line %d', 'webberzone-code-block-highlighting' ),
+					'copied'    => __( 'Link copied.', 'webberzone-code-block-highlighting' ),
+					'copyError' => __( 'Unable to copy the link.', 'webberzone-code-block-highlighting' ),
 				),
 				JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
 			) . ';',

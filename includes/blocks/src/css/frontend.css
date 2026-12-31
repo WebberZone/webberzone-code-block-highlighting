@@ -162,3 +162,88 @@ div.code-toolbar > .toolbar > .toolbar-item > span:focus {
 	outline: 2px solid var(--wzcbh-toolbar-outline);
 	outline-offset: 1px;
 }
+
+/**
+ * Line-number anchor links. Prism's gutter sets pointer-events: none, so the
+ * enhanced rows opt back in. Anchors overlay each row and do not change the
+ * gutter width, which keeps the layout stable when the script runs.
+ */
+.line-numbers .line-numbers-rows.wzcbh-line-anchors {
+	pointer-events: auto;
+	user-select: none;
+}
+
+.line-numbers .line-numbers-rows.wzcbh-line-anchors > span {
+	position: relative;
+}
+
+.wzcbh-line-anchor {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	cursor: pointer;
+	text-decoration: none;
+	scroll-margin-top: 2em;
+}
+
+.wzcbh-line-anchor:hover,
+.wzcbh-line-anchor:focus {
+	outline: none;
+}
+
+.wzcbh-line-anchor:hover::after,
+.wzcbh-line-anchor:focus-visible::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: hsla(0, 0%, 50%, 0.2);
+}
+
+.wzcbh-line-anchor:focus-visible {
+	outline: 2px solid var(--wzcbh-toolbar-outline);
+	outline-offset: -2px;
+}
+
+.wzcbh-line-anchor__label {
+	border: 0;
+	clip: rect(1px, 1px, 1px, 1px);
+	clip-path: inset(50%);
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	padding: 0;
+	position: absolute;
+	white-space: nowrap;
+	width: 1px;
+}
+
+/**
+ * Hash-target highlight. Matches `.wzcbh-highlighted-line` so a linked line
+ * reads the same in client and server mode. The overlay is used when the
+ * client-mode markup has no per-line spans.
+ */
+.wzcbh-line.wzcbh-hash-highlight,
+.wzcbh-hash-highlight-overlay {
+	background: hsla(24, 85%, 55%, 0.22);
+	background: linear-gradient(to right, hsla(24, 85%, 55%, 0.28) 70%, hsla(24, 85%, 55%, 0.04));
+	box-shadow: inset 3px 0 0 hsla(24, 90%, 52%, 0.9);
+}
+
+.wzcbh-line.wzcbh-hash-highlight {
+	display: block;
+	margin: 0 -1em;
+	padding: 0 1em;
+}
+
+pre[class*="language-"].line-numbers .wzcbh-line.wzcbh-hash-highlight {
+	margin-left: -0.5em;
+	padding-left: 0.5em;
+}
+
+.wzcbh-hash-highlight-overlay {
+	position: absolute;
+	left: 0;
+	right: 0;
+	pointer-events: none;
+	z-index: 0;
+}
