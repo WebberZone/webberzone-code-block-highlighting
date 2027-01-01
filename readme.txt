@@ -182,7 +182,7 @@ Please report security bugs found in the source code of the WebberZone Code Bloc
 = 1.5.0 =
 
 Release date: 1 January 2027
-Release post: https://webberzone.com/announcements/code-block-highlighting-v1-5/
+Release post: [Code Block Highlighting v1.5](https://webberzone.com/announcements/code-block-highlighting-v1-5/)
 
 **Added**
 
