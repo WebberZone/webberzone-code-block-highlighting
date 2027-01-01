@@ -116,23 +116,24 @@ class Inline_Code {
 	 * @return string
 	 */
 	private static function process_inline_code_tags( string $fragment, bool $server_mode ): string {
-		if ( '' === $fragment || false === stripos( $fragment, '<code' ) ) {
+		if ( '' === $fragment || ! class_exists( 'WP_HTML_Tag_Processor' ) ) {
 			return $fragment;
 		}
 
-		if ( ! class_exists( 'WP_HTML_Tag_Processor' ) ) {
-			return $fragment;
+		$languages = array_fill_keys( array_keys( Blocks::get_languages() ), true );
+
+		if ( ! $server_mode ) {
+			return self::process_inline_code_client( $fragment, $languages );
 		}
 
-		$languages   = array_fill_keys( array_keys( Blocks::get_languages() ), true );
 		$html        = $fragment;
 		$html_length = strlen( $html );
 		$offset      = 0;
 
 		while ( $offset < $html_length ) {
 			$slice        = substr( $html, $offset );
-			$code_element = self::find_first_flagged_top_level_code_in_fragment( $slice, $languages );
-			$next         = self::transform_flagged_code_match( $html, $offset, $code_element, $server_mode );
+			$code_element = self::find_first_flagged_top_level_code( $slice, $languages );
+			$next         = self::transform_flagged_code_match( $html, $offset, $code_element, true );
 
 			if ( null === $next ) {
 				break;
@@ -146,62 +147,80 @@ class Inline_Code {
 	}
 
 	/**
-	 * Find the first top-level flagged `<code>` in an HTML fragment.
+	 * Client mode: add language classes on real flagged `<code>` elements in one pass.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param  string              $fragment  HTML outside `<pre>` blocks.
+	 * @param  array<string, true> $languages Allowed Prism language slugs.
+	 * @return string
+	 */
+	private static function process_inline_code_client( string $fragment, array $languages ): string {
+		$processor = self::create_html_fragment_processor( $fragment );
+		if ( null === $processor ) {
+			return $fragment;
+		}
+
+		while ( $processor->next_tag( array( 'tag_name' => 'CODE' ) ) ) {
+			if ( $processor->is_tag_closer() || self::is_nested_inline_code( $processor ) ) {
+				continue;
+			}
+
+			$slug = self::normalize_flagged_language_slug( $processor->get_attribute( 'data-wzcbh-lang' ), $languages );
+			if ( null === $slug || self::matched_code_inner_has_highlight_tokens( $processor ) ) {
+				continue;
+			}
+
+			$processor->add_class( 'language-' . $slug );
+		}
+
+		return $processor->get_updated_html();
+	}
+
+	/**
+	 * Find the first top-level flagged `<code>` element via the HTML processor.
 	 *
 	 * @since 1.5.0
 	 *
 	 * @param  string              $html      HTML fragment.
 	 * @param  array<string, true> $languages Allowed Prism language slugs.
-	 * @return array{slug: string, opener_at: int, opener_len: int, inner_start: int, close_at: int, close_len: int, inner_html: string}|null
+	 * @return array{slug: string, opener_at: int, opener_len: int, close_at: int, close_len: int, inner_html: string}|null
 	 */
-	private static function find_first_flagged_top_level_code_in_fragment( string $html, array $languages ): ?array {
-		$pos = 0;
-		$len = strlen( $html );
+	private static function find_first_flagged_top_level_code( string $html, array $languages ): ?array {
+		$processor = self::create_html_fragment_processor( $html );
+		if ( null === $processor ) {
+			return null;
+		}
 
-		while ( $pos < $len ) {
-			$found = stripos( $html, '<code', $pos );
-			if ( false === $found ) {
-				return null;
+		while ( $processor->next_tag( array( 'tag_name' => 'CODE' ) ) ) {
+			if ( $processor->is_tag_closer() || self::is_nested_inline_code( $processor ) ) {
+				continue;
 			}
 
-			if ( 0 === self::code_nesting_depth_before( $html, $found ) ) {
-				$processor = new \WP_HTML_Tag_Processor( substr( $html, $found ) );
-				if ( ! $processor->next_tag( array( 'tag_name' => 'CODE' ) ) || $processor->is_tag_closer() ) {
-					$pos = $found + 1;
-					continue;
-				}
-
-				$slug = self::normalize_flagged_language_slug( $processor->get_attribute( 'data-wzcbh-lang' ), $languages );
-				if ( null === $slug ) {
-					$pos = $found + 1;
-					continue;
-				}
-
-				$spans = self::measure_code_element_spans( $html, $found );
-				if ( null === $spans ) {
-					$pos = $found + 1;
-					continue;
-				}
-
-				if ( false !== strpos( $spans['inner_html'], 'class="token' )
-					|| false !== strpos( $spans['inner_html'], "class='token" )
-				) {
-					$pos = $spans['close_at'] + $spans['close_len'];
-					continue;
-				}
-
-				return array(
-					'slug'        => $slug,
-					'opener_at'   => $found,
-					'opener_len'  => $spans['opener_len'],
-					'inner_start' => $spans['inner_start'],
-					'close_at'    => $spans['close_at'],
-					'close_len'   => $spans['close_len'],
-					'inner_html'  => $spans['inner_html'],
-				);
+			$slug = self::normalize_flagged_language_slug( $processor->get_attribute( 'data-wzcbh-lang' ), $languages );
+			if ( null === $slug || self::matched_code_inner_has_highlight_tokens( $processor ) ) {
+				continue;
 			}
 
-			$pos = $found + 1;
+			$fingerprint = self::code_opener_fingerprint( $processor );
+			$opener_at   = self::find_code_opener_offset_in_fragment( $html, $fingerprint );
+			if ( null === $opener_at ) {
+				continue;
+			}
+
+			$spans = self::measure_code_element_spans( $html, $opener_at );
+			if ( null === $spans ) {
+				continue;
+			}
+
+			return array(
+				'slug'       => $slug,
+				'opener_at'  => $opener_at,
+				'opener_len' => $spans['opener_len'],
+				'close_at'   => $spans['close_at'],
+				'close_len'  => $spans['close_len'],
+				'inner_html' => $spans['inner_html'],
+			);
 		}
 
 		return null;
@@ -214,7 +233,7 @@ class Inline_Code {
 	 *
 	 * @param  string     $html          Full HTML being updated.
 	 * @param  int        $base_offset   Byte offset of the current search slice.
-	 * @param  array|null $code_element  Match data from {@see self::find_first_flagged_top_level_code_in_fragment()}.
+	 * @param  array|null $code_element  Match data from {@see self::find_first_flagged_top_level_code()}.
 	 * @param  bool       $server_mode   Whether to highlight server-side.
 	 * @return array{0: string, 1: int}|null Updated HTML and next byte offset, or null when nothing changed.
 	 */
@@ -252,52 +271,187 @@ class Inline_Code {
 	}
 
 	/**
-	 * How many open `<code>` elements appear before a byte offset.
+	 * Create an HTML fragment processor when available.
 	 *
 	 * @since 1.5.0
 	 *
 	 * @param  string $html HTML fragment.
-	 * @param  int    $at   Byte offset.
-	 * @return int
+	 * @return \WP_HTML_Processor|null
 	 */
-	private static function code_nesting_depth_before( string $html, int $at ): int {
-		$processor = new \WP_HTML_Tag_Processor( substr( $html, 0, $at ) );
-		$depth     = 0;
-
-		while ( $processor->next_tag(
-			array(
-				'tag_name'    => 'CODE',
-				'tag_closers' => 'visit',
-			)
-		) ) {
-			if ( $processor->is_tag_closer() ) {
-				--$depth;
-				continue;
-			}
-
-			++$depth;
-		}
-
-		return max( 0, $depth );
-	}
-
-	/**
-	 * Measure opener, inner, and closer spans for a `<code>` element.
-	 *
-	 * @since 1.5.0
-	 *
-	 * @param  string $html     Full HTML fragment.
-	 * @param  int    $opener_at Byte offset of the opening `<code>` tag.
-	 * @return array{opener_len: int, inner_start: int, close_at: int, close_len: int, inner_html: string}|null
-	 */
-	private static function measure_code_element_spans( string $html, int $opener_at ): ?array {
-		$from_opener = substr( $html, $opener_at );
-		$opener_len  = self::tag_token_byte_length( $from_opener );
-
-		if ( 0 === $opener_len ) {
+	private static function create_html_fragment_processor( string $html ): ?\WP_HTML_Processor {
+		if ( ! class_exists( 'WP_HTML_Processor' ) ) {
 			return null;
 		}
 
+		$processor = \WP_HTML_Processor::create_fragment( $html );
+
+		return $processor instanceof \WP_HTML_Processor ? $processor : null;
+	}
+
+	/**
+	 * Whether a matched `<code>` sits inside another `<code>`.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param \WP_HTML_Processor $processor Processor on a `<code>` opener.
+	 * @return bool
+	 */
+	private static function is_nested_inline_code( \WP_HTML_Processor $processor ): bool {
+		$depth = 0;
+
+		foreach ( $processor->get_breadcrumbs() as $tag_name ) {
+			if ( 'CODE' === $tag_name ) {
+				++$depth;
+			}
+		}
+
+		return $depth > 1;
+	}
+
+	/**
+	 * Whether the matched `<code>` already contains Prism token markup.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param \WP_HTML_Tag_Processor $processor Processor on a `<code>` opener.
+	 * @return bool
+	 */
+	private static function matched_code_inner_has_highlight_tokens( \WP_HTML_Tag_Processor $processor ): bool {
+		if ( ! $processor->set_bookmark( 'wzcbh-inline-code' ) ) {
+			return false;
+		}
+
+		$depth      = 1;
+		$has_tokens = false;
+
+		while ( $processor->next_token() ) {
+			if ( '#tag' === $processor->get_token_type() && 'CODE' === $processor->get_tag() ) {
+				if ( $processor->is_tag_closer() ) {
+					if ( 0 === --$depth ) {
+						break;
+					}
+					continue;
+				}
+
+				++$depth;
+				continue;
+			}
+
+			if ( $has_tokens || '#tag' !== $processor->get_token_type() || $processor->is_tag_closer() ) {
+				continue;
+			}
+
+			if ( 'SPAN' === $processor->get_tag() ) {
+				$class = $processor->get_attribute( 'class' );
+				if ( is_string( $class ) && false !== strpos( $class, 'token' ) ) {
+					$has_tokens = true;
+				}
+			}
+		}
+
+		$processor->seek( 'wzcbh-inline-code' );
+		$processor->release_bookmark( 'wzcbh-inline-code' );
+
+		return $has_tokens;
+	}
+
+	/**
+	 * Snapshot of opener attributes for locating the same tag in source HTML.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param \WP_HTML_Tag_Processor $processor Processor on a `<code>` opener.
+	 * @return array{data-wzcbh-lang: string|null, class: string|null, title: string|null}
+	 */
+	private static function code_opener_fingerprint( \WP_HTML_Tag_Processor $processor ): array {
+		return array(
+			'data-wzcbh-lang' => $processor->get_attribute( 'data-wzcbh-lang' ),
+			'class'           => $processor->get_attribute( 'class' ),
+			'title'           => $processor->get_attribute( 'title' ),
+		);
+	}
+
+	/**
+	 * Whether two decoded attribute snapshots match.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param \WP_HTML_Tag_Processor $processor   Processor on a candidate `<code>` opener.
+	 * @param array<string, mixed>   $fingerprint Expected attributes.
+	 * @return bool
+	 */
+	private static function code_opener_matches_fingerprint( \WP_HTML_Tag_Processor $processor, array $fingerprint ): bool {
+		return $processor->get_attribute( 'data-wzcbh-lang' ) === $fingerprint['data-wzcbh-lang']
+			&& $processor->get_attribute( 'class' ) === $fingerprint['class']
+			&& $processor->get_attribute( 'title' ) === $fingerprint['title'];
+	}
+
+	/**
+	 * Byte offset of a real `<code>` opener matching a fingerprint inside a fragment.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param  string               $html        HTML fragment.
+	 * @param  array<string, mixed> $fingerprint Opener attribute snapshot.
+	 * @return int|null
+	 */
+	private static function find_code_opener_offset_in_fragment( string $html, array $fingerprint ): ?int {
+		$cursor = 0;
+		$length = strlen( $html );
+
+		while ( $cursor < $length ) {
+			$suffix    = substr( $html, $cursor );
+			$token_len = self::current_token_byte_length( $suffix );
+			if ( $token_len <= 0 ) {
+				++$cursor;
+				continue;
+			}
+
+			$probe = new \WP_HTML_Tag_Processor( $suffix );
+			if ( ! $probe->next_token() ) {
+				$cursor += $token_len;
+				continue;
+			}
+
+			if ( '#comment' === $probe->get_token_type() ) {
+				$cursor += $token_len;
+				continue;
+			}
+
+			if (
+				'#tag' === $probe->get_token_type()
+				&& 'CODE' === $probe->get_tag()
+				&& ! $probe->is_tag_closer()
+				&& self::code_opener_matches_fingerprint( $probe, $fingerprint )
+				&& null !== self::measure_code_element_spans( $html, $cursor )
+			) {
+				return $cursor;
+			}
+
+			$cursor += $token_len;
+		}
+
+		return null;
+	}
+
+	/**
+	 * Measure opener, inner, and closer spans for a verified `<code>` opener.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param  string $html      Full HTML fragment.
+	 * @param  int    $opener_at Byte offset of a real opening `<code>` tag.
+	 * @return array{opener_len: int, close_at: int, close_len: int, inner_html: string}|null
+	 */
+	private static function measure_code_element_spans( string $html, int $opener_at ): ?array {
+		$suffix = substr( $html, $opener_at );
+
+		$processor = new \WP_HTML_Tag_Processor( $suffix );
+		if ( ! $processor->next_tag( array( 'tag_name' => 'CODE' ) ) || $processor->is_tag_closer() ) {
+			return null;
+		}
+
+		$opener_len  = self::current_token_byte_length( $suffix );
 		$inner_start = $opener_at + $opener_len;
 		$close_at    = self::find_matching_code_close_at( $html, $inner_start );
 
@@ -305,87 +459,109 @@ class Inline_Code {
 			return null;
 		}
 
-		$close_len = self::tag_token_byte_length( substr( $html, $close_at ) );
-		if ( 0 === $close_len ) {
+		$close_len  = self::current_token_byte_length( substr( $html, $close_at ) );
+		$inner_html = substr( $html, $inner_start, $close_at - $inner_start );
+
+		if ( 0 === $opener_len || 0 === $close_len ) {
 			return null;
 		}
 
-		$inner_html = substr( $html, $inner_start, $close_at - $inner_start );
-
 		return array(
-			'opener_len'  => $opener_len,
-			'inner_start' => $inner_start,
-			'close_at'    => $close_at,
-			'close_len'   => $close_len,
-			'inner_html'  => $inner_html,
+			'opener_len' => $opener_len,
+			'close_at'   => $close_at,
+			'close_len'  => $close_len,
+			'inner_html' => $inner_html,
 		);
 	}
 
 	/**
-	 * Byte offset of the `</code>` that closes the element whose content starts at `$inner_start`.
+	 * Byte offset of the `</code>` that closes the element whose inner content starts at `$inner_start`.
 	 *
 	 * @since 1.5.0
 	 *
-	 * @param  string $html         HTML fragment.
-	 * @param  int    $inner_start  Byte offset after the opening `<code>` tag.
+	 * @param  string $html        HTML fragment.
+	 * @param  int    $inner_start Byte offset after the opening `<code>` tag.
 	 * @return int|null
 	 */
 	private static function find_matching_code_close_at( string $html, int $inner_start ): ?int {
-		$depth = 1;
-		$pos   = $inner_start;
-		$len   = strlen( $html );
+		$depth  = 1;
+		$cursor = $inner_start;
+		$length = strlen( $html );
 
-		while ( $pos < $len ) {
-			$tail = substr( $html, $pos );
+		while ( $cursor < $length ) {
+			$token_len = self::current_token_byte_length( substr( $html, $cursor ) );
+			if ( $token_len <= 0 ) {
+				++$cursor;
+				continue;
+			}
 
-			if ( 1 === preg_match( '/^<\/code\b/i', $tail ) ) {
-				$token_len = self::tag_token_byte_length( $tail );
-				if ( $token_len > 0 ) {
+			$token = new \WP_HTML_Tag_Processor( substr( $html, $cursor ) );
+			if ( $token->next_token() && '#tag' === $token->get_token_type() && 'CODE' === $token->get_tag() ) {
+				if ( $token->is_tag_closer() ) {
 					--$depth;
 					if ( 0 === $depth ) {
-						return $pos;
+						return $cursor;
 					}
-					$pos += $token_len;
-					continue;
-				}
-			}
-
-			if ( 1 === preg_match( '/^<code\b/i', $tail ) ) {
-				$token_len = self::tag_token_byte_length( $tail );
-				if ( $token_len > 0 ) {
+				} else {
 					++$depth;
-					$pos += $token_len;
-					continue;
 				}
 			}
 
-			++$pos;
+			$cursor += $token_len;
 		}
 
 		return null;
 	}
 
 	/**
-	 * Byte length of the first HTML token at the start of a string.
+	 * Byte length of the first HTML token in a fragment.
 	 *
 	 * @since 1.5.0
 	 *
-	 * @param  string $html HTML starting at a tag token.
+	 * @param  string $html HTML fragment that starts at the target token.
 	 * @return int
 	 */
-	private static function tag_token_byte_length( string $html ): int {
-		$max = strlen( $html );
-
-		for ( $end = 1; $end <= $max; $end++ ) {
-			$tokens_now  = self::count_html_tokens( substr( $html, 0, $end ) );
-			$tokens_next = self::count_html_tokens( substr( $html, 0, min( $end + 1, $max ) ) );
-
-			if ( $tokens_now >= 1 && $tokens_next > $tokens_now ) {
-				return $end;
-			}
+	private static function current_token_byte_length( string $html ): int {
+		if ( '' === $html ) {
+			return 0;
 		}
 
-		return 0 === $max ? 0 : $max;
+		$reference = new \WP_HTML_Tag_Processor( $html );
+		if ( ! $reference->next_token() ) {
+			return 0;
+		}
+
+		$reference_type = $reference->get_token_type();
+		$reference_tag  = '#tag' === $reference_type ? $reference->get_tag() : null;
+		$reference_text = '#text' === $reference_type ? $reference->get_modifiable_text() : null;
+		$length         = strlen( $html );
+
+		for ( $end = 1; $end <= $length; $end++ ) {
+			$probe = new \WP_HTML_Tag_Processor( substr( $html, 0, $end ) );
+			if ( ! $probe->next_token() ) {
+				continue;
+			}
+
+			if ( $probe->get_token_type() !== $reference_type ) {
+				continue;
+			}
+
+			if ( '#text' === $reference_type && $probe->get_modifiable_text() !== $reference_text ) {
+				continue;
+			}
+
+			if ( '#tag' === $reference_type && $probe->get_tag() !== $reference_tag ) {
+				continue;
+			}
+
+			if ( 1 !== self::count_html_tokens_in_fragment( substr( $html, 0, $end ) ) ) {
+				continue;
+			}
+
+			return $end;
+		}
+
+		return $length;
 	}
 
 	/**
@@ -394,9 +570,13 @@ class Inline_Code {
 	 * @since 1.5.0
 	 *
 	 * @param  string $html HTML fragment.
-	 * @return int
+	 * @return int<0, max>
 	 */
-	private static function count_html_tokens( string $html ): int {
+	private static function count_html_tokens_in_fragment( string $html ): int {
+		if ( '' === $html ) {
+			return 0;
+		}
+
 		$processor = new \WP_HTML_Tag_Processor( $html );
 		$count     = 0;
 
