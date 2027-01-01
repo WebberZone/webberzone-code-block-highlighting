@@ -210,7 +210,8 @@ Release post: [Code Block Highlighting v1.5](https://webberzone.com/announcement
 * One Dark theme colors that failed WCAG AA contrast on the code block background, including comments, tags, toolbar labels, and template-string punctuation.
 * Pressing Enter in the setup wizard went to the previous step instead of advancing.
 * Line-number gutters could be clipped in server-side highlighting with some themes.
-* Inline code with a `title` attribute containing a `>` inside the quoted value is no longer corrupted when syntax highlighting runs.
+* Inline code `title` attributes with `>` inside quoted values were corrupted when syntax highlighting ran.
+* Flagged inline code highlighting treated literal `<code>` markup inside HTML comments and attribute values as real tags.
 
 = Earlier versions =
 
