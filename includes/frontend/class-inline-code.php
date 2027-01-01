@@ -116,74 +116,215 @@ class Inline_Code {
 	 * @return string
 	 */
 	private static function process_inline_code_tags( string $fragment, bool $server_mode ): string {
+		if ( '' === $fragment || false === stripos( $fragment, '<code' ) ) {
+			return $fragment;
+		}
+
+		if ( ! class_exists( 'WP_HTML_Processor' ) ) {
+			return $fragment;
+		}
+
+		$processor = \WP_HTML_Processor::create_fragment( $fragment );
+		if ( null === $processor ) {
+			return $fragment;
+		}
+
 		$languages = array_fill_keys( array_keys( Blocks::get_languages() ), true );
+		$jobs      = array();
 
-		$result = preg_replace_callback(
-			'/<code(\s[^>]*)?>(.*?)<\/code>/is',
-			static function ( array $matches ) use ( $server_mode, $languages ): string {
-				$attr_string = $matches[1];
-				$inner       = $matches[2];
+		while ( $processor->next_tag( array( 'tag_name' => 'CODE' ) ) ) {
+			if ( $processor->is_tag_closer() || self::count_code_ancestor_depth( $processor ) > 1 ) {
+				continue;
+			}
 
-				if ( ! preg_match( '/\bdata-wzcbh-lang=(["\'])([a-z0-9+#.-]+)\1/i', $attr_string, $lang_match ) ) {
-					return $matches[0];
-				}
+			$slug = $processor->get_attribute( 'data-wzcbh-lang' );
+			if ( ! is_string( $slug ) || ! preg_match( '/^[a-z0-9+#.-]+$/i', $slug ) ) {
+				continue;
+			}
 
-				$slug = $lang_match[2];
-				if ( ! isset( $languages[ $slug ] ) || 'text' === $slug ) {
-					return $matches[0];
-				}
+			$slug = strtolower( $slug );
+			if ( ! isset( $languages[ $slug ] ) || 'text' === $slug ) {
+				continue;
+			}
 
-				if ( false !== strpos( $inner, 'class="token' ) || false !== strpos( $inner, "class='token" ) ) {
-					return $matches[0];
-				}
+			if ( ! $processor->set_bookmark( 'wzcbh-open' ) ) {
+				continue;
+			}
 
-				$attr_string = self::ensure_language_class( $attr_string, $slug );
+			$bounds = self::measure_code_element_bounds( $processor );
+			if ( null === $bounds ) {
+				$processor->release_bookmark( 'wzcbh-open' );
+				continue;
+			}
 
-				if ( ! $server_mode ) {
-					return '<code' . $attr_string . '>' . $inner . '</code>';
-				}
+			if ( $bounds['skip'] ) {
+				$processor->release_bookmark( 'wzcbh-open' );
+				$processor->release_bookmark( 'wzcbh-close' );
+				continue;
+			}
 
-				$plain       = self::decode_inline_code_text( $inner );
-				$highlighted = Blocks::highlight_inline_snippet( $plain, $slug );
+			$jobs[] = array(
+				'slug'         => $slug,
+				'open_start'   => $bounds['open_start'],
+				'open_length'  => $bounds['open_length'],
+				'close_start'  => $bounds['close_start'],
+				'close_length' => $bounds['close_length'],
+				'inner_html'   => $bounds['inner_html'],
+			);
 
-				return '<code' . $attr_string . '>' . $highlighted . '</code>';
-			},
-			$fragment
+			$processor->release_bookmark( 'wzcbh-open' );
+			$processor->release_bookmark( 'wzcbh-close' );
+		}
+
+		if ( array() === $jobs ) {
+			return $fragment;
+		}
+
+		usort(
+			$jobs,
+			static function ( array $a, array $b ): int {
+				return $b['open_start'] <=> $a['open_start'];
+			}
 		);
 
-		return is_string( $result ) ? $result : $fragment;
+		$html = $fragment;
+
+		foreach ( $jobs as $job ) {
+			$opener_tag = new \WP_HTML_Tag_Processor( substr( $html, $job['open_start'], $job['open_length'] ) );
+
+			if ( ! $opener_tag->next_tag( array( 'tag_name' => 'CODE' ) ) ) {
+				continue;
+			}
+
+			$opener_tag->add_class( 'language-' . $job['slug'] );
+			$new_opener = $opener_tag->get_updated_html();
+
+			$inner_out = $server_mode
+				? Blocks::highlight_inline_snippet( self::decode_inline_code_text( $job['inner_html'] ), $job['slug'] )
+				: $job['inner_html'];
+
+			$close_tag = substr( $html, $job['close_start'], $job['close_length'] );
+			$tail      = substr( $html, $job['close_start'] + $job['close_length'] );
+
+			$html = substr( $html, 0, $job['open_start'] ) . $new_opener . $inner_out . $close_tag . $tail;
+		}
+
+		return $html;
 	}
 
 	/**
-	 * Merge `language-{slug}` into a `<code>` tag's class attribute string.
+	 * How many open `<code>` elements enclose the matched tag.
 	 *
 	 * @since 1.5.0
 	 *
-	 * @param  string $attr_string Existing attributes (leading space included).
-	 * @param  string $slug        Prism language slug.
-	 * @return string
+	 * @param \WP_HTML_Processor $processor Processor positioned on a `<code>` opener.
+	 * @return int
 	 */
-	private static function ensure_language_class( string $attr_string, string $slug ): string {
-		$class_name = 'language-' . $slug;
+	private static function count_code_ancestor_depth( \WP_HTML_Processor $processor ): int {
+		$breadcrumbs = $processor->get_breadcrumbs();
 
-		if ( preg_match( '/\bclass=(["\'])(.*?)\1/i', $attr_string, $class_match ) ) {
-			$quote         = $class_match[1];
-			$existing      = $class_match[2];
-			$split         = preg_split( '/\s+/', trim( $existing, " \t\n\r\0\x0B" ) );
-			$class_names   = false !== $split ? $split : array();
-			$class_names[] = $class_name;
-			$class_names   = array_values( array_unique( array_filter( $class_names ) ) );
-			$replacement   = 'class=' . $quote . implode( ' ', $class_names ) . $quote;
+		return count(
+			array_filter(
+				$breadcrumbs,
+				static function ( string $tag_name ): bool {
+					return 'CODE' === $tag_name;
+				}
+			)
+		);
+	}
 
-			return substr_replace(
-				$attr_string,
-				$replacement,
-				(int) strpos( $attr_string, $class_match[0] ),
-				strlen( $class_match[0] )
-			);
+	/**
+	 * Locate a matched `<code>` element and read its inner HTML bounds.
+	 *
+	 * The processor must be on the opening tag with bookmark `wzcbh-open` set.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param \WP_HTML_Tag_Processor $processor HTML processor.
+	 * @return array{skip: bool, open_start: int, open_length: int, close_start: int, close_length: int, inner_html: string}|null
+	 */
+	private static function measure_code_element_bounds( \WP_HTML_Tag_Processor $processor ): ?array {
+		$depth = 1;
+
+		while ( $processor->next_token() ) {
+			if ( '#tag' !== $processor->get_token_type() || 'CODE' !== $processor->get_tag() ) {
+				continue;
+			}
+
+			if ( $processor->is_tag_closer() ) {
+				--$depth;
+				if ( 0 === $depth ) {
+					if ( ! $processor->set_bookmark( 'wzcbh-close' ) ) {
+						return null;
+					}
+					break;
+				}
+				continue;
+			}
+
+			++$depth;
 		}
 
-		return $attr_string . ' class="' . esc_attr( $class_name ) . '"';
+		if ( 0 !== $depth ) {
+			return null;
+		}
+
+		$open_span  = self::get_tag_processor_bookmark_span( $processor, 'wzcbh-open' );
+		$close_span = self::get_tag_processor_bookmark_span( $processor, 'wzcbh-close' );
+
+		if ( null === $open_span || null === $close_span ) {
+			return null;
+		}
+
+		$inner_start  = $open_span->start + $open_span->length;
+		$inner_length = $close_span->start - $inner_start;
+
+		if ( $inner_length < 0 ) {
+			return null;
+		}
+
+		$inner_html = substr( $processor->get_updated_html(), $inner_start, $inner_length );
+
+		$skip = false !== strpos( $inner_html, 'class="token' )
+			|| false !== strpos( $inner_html, "class='token" );
+
+		return array(
+			'skip'         => $skip,
+			'open_start'   => $open_span->start,
+			'open_length'  => $open_span->length,
+			'close_start'  => $close_span->start,
+			'close_length' => $close_span->length,
+			'inner_html'   => $inner_html,
+		);
+	}
+
+	/**
+	 * Read a named bookmark span from the HTML tag processor.
+	 *
+	 * WordPress stores byte offsets internally; the public API exposes only seek().
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param \WP_HTML_Tag_Processor $processor     HTML processor.
+	 * @param string                 $bookmark_name Bookmark name.
+	 * @return \WP_HTML_Span|null Bookmark byte span, if set.
+	 */
+	private static function get_tag_processor_bookmark_span( \WP_HTML_Tag_Processor $processor, string $bookmark_name ): ?\WP_HTML_Span {
+		$reflection = new \ReflectionObject( $processor );
+		$property   = $reflection->getProperty( 'bookmarks' );
+		$property->setAccessible( true );
+
+		$bookmarks = $property->getValue( $processor );
+		if ( ! is_array( $bookmarks ) ) {
+			return null;
+		}
+
+		if ( isset( $bookmarks[ $bookmark_name ] ) ) {
+			return $bookmarks[ $bookmark_name ];
+		}
+
+		// {@see WP_HTML_Processor::set_bookmark()} stores names with a leading underscore.
+		return $bookmarks[ '_' . $bookmark_name ] ?? null;
 	}
 
 	/**

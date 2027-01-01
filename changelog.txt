@@ -19,6 +19,10 @@ Release post: https://webberzone.com/announcements/code-block-highlighting-v1-5/
 * Settings reset confirmations now use accessible dialogs.
 * Meta box field labels now link to their controls, and option groups expose an accessible name for screen readers.
 
+**Fixed**
+
+* Inline code with a `title` attribute containing a `>` inside the quoted value is no longer corrupted when syntax highlighting runs.
+
 **Deprecated**
 
 * The `window.WZTomSelectSettings` JavaScript global was renamed to `window.WZCBHTomSelectSettings`. Update any custom scripts that read the language autocomplete data.
